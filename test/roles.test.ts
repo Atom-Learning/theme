@@ -202,6 +202,23 @@ describe('Names for consumers', () => {
     }
   })
 
+  it('lists the categorical hues in a fixed order, each with an accent scope', async () => {
+    const { categoricalHues, hues } = await import(
+      path.join(process.cwd(), 'lib', 'roles.js')
+    )
+
+    // Consumers pick by index (Avatar by initial), so reordering or removing
+    // one changes colours already shown to users
+    expect(categoricalHues).toEqual([
+      'maroon', 'red', 'magenta', 'pink', 'purple', 'lapis', 'blue',
+      'cyan', 'teal', 'green', 'lime', 'yellow', 'orange'
+    ])
+    for (const hue of categoricalHues) {
+      expect(hues).toContain(hue)
+      accent(hue)
+    }
+  })
+
   it('types them as unions', () => {
     const types = read('roles.d.ts')
 
@@ -209,6 +226,8 @@ describe('Names for consumers', () => {
     expect(types).toContain("export type ColorTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral'")
     expect(types).toContain("export type ColorAccent = 'brand' | ColorHue | ColorTone")
     expect(types).toMatch(/BorderColorRole = .*'control' \| 'control-subtle'/)
+    expect(types).toContain("export type CategoricalHue = 'maroon' | 'red' |")
+    expect(types).toContain("export declare const categoricalHues: readonly ['maroon', 'red',")
   })
 })
 
