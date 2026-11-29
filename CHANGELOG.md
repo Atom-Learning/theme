@@ -1,3 +1,12 @@
+# [6.4.0](https://github.com/Atom-Learning/theme/compare/v6.3.0...v6.4.0) (2026-11-29)
+
+
+### Features
+
+* border-surface role for a ring in the surface colour ([fd26328](https://github.com/Atom-Learning/theme/commit/fd26328a336cebb0d627feb9c0b281889256241e))
+* bright hues keep a light solid fill under dark text ([dc40a51](https://github.com/Atom-Learning/theme/commit/dc40a5196647ccc1f87f769a6dd14f8de332f49b))
+* categoricalHues, an ordered hue list for telling items apart ([111546f](https://github.com/Atom-Learning/theme/commit/111546ff9fc0514628d7ef21d586d74fa2eb8c3d))
+
 # [6.3.0](https://github.com/Atom-Learning/theme/compare/v6.2.0...v6.3.0) (2026-11-26)
 
 
