@@ -49,6 +49,10 @@ const brandSelectors = (themesPath: string): string[] =>
 
 interface Accents {
   hues: string[]
+  // Hues for telling items apart (avatars, tags, chart series) where none
+  // means anything. Consumers pick by index, so the order is the contract:
+  // only append, or every assigned colour shifts
+  categoricalHues: string[]
   // Hues whose step 800 is a mid-tone that neither white nor dark text reads
   // well on: their solid fill sits at this lighter step, under dark text
   brightFills?: Record<string, string>
@@ -98,6 +102,13 @@ export const buildRoles = (): void => {
   const accents: Accents = JSON.parse(
     readFileSync(join(root, 'src', 'roles', 'accents.json'), 'utf-8')
   )
+
+  const unknownHues = accents.categoricalHues.filter(
+    (hue) => !accents.hues.includes(hue)
+  )
+  if (unknownHues.length) {
+    throw new Error(`categoricalHues has no accent scope for: ${unknownHues.join(', ')}`)
+  }
 
   const { color: colors }: {
     color: Record<string, Record<string, { $value: string }>>
@@ -214,6 +225,7 @@ ${[...brandOverrides, ...accentScopes].join('\n\n')}
   const names = {
     brands: Object.values(BRANDS),
     hues: accents.hues,
+    categoricalHues: accents.categoricalHues,
     tones: Object.keys(accents.tones),
     accents: ['brand', ...accents.hues, ...Object.keys(accents.tones)],
     roles: Object.fromEntries(
@@ -237,6 +249,7 @@ ${[...brandOverrides, ...accentScopes].join('\n\n')}
     join(root, 'lib', 'roles.d.ts'),
     `export type Brand = ${union(names.brands)}
 export type ColorHue = ${union(names.hues)}
+export type CategoricalHue = ${union(names.categoricalHues)}
 export type ColorTone = ${union(names.tones)}
 export type ColorAccent = 'brand' | ColorHue | ColorTone
 
@@ -256,6 +269,8 @@ export type ColorRoleVariable =
 
 export declare const brands: Brand[]
 export declare const hues: ColorHue[]
+/** Ordered for picking by index: new hues are only ever appended */
+export declare const categoricalHues: readonly [${names.categoricalHues.map((h) => `'${h}'`).join(', ')}]
 export declare const tones: ColorTone[]
 export declare const accents: ColorAccent[]
 export declare const shadows: ShadowRole[]

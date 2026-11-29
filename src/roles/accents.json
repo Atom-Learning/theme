@@ -17,6 +17,21 @@
     "emerald",
     "yellow"
   ],
+  "categoricalHues": [
+    "maroon",
+    "red",
+    "magenta",
+    "pink",
+    "purple",
+    "lapis",
+    "blue",
+    "cyan",
+    "teal",
+    "green",
+    "lime",
+    "yellow",
+    "orange"
+  ],
   "brightFills": {
     "yellow": "500",
     "lime": "600",
