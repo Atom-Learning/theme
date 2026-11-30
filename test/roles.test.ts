@@ -90,6 +90,12 @@ describe('Surface border', () => {
   })
 })
 
+describe('Faint text', () => {
+  it('is a role of its own, for quiet content that stays usable', () => {
+    expect(themeBlock).toContain('--text-color-faint: var(--color-grey-600);')
+  })
+})
+
 describe('Shadow roles', () => {
   it('are plain variables on :root, outside @theme', () => {
     expect(themeBlock).not.toContain('--shadow-')
@@ -132,12 +138,11 @@ describe('Accent scopes', () => {
     ['yellow', 500],
     ['lime', 600],
     ['orange', 600]
-  ])('moves the %s solid fill and its borders up to step %i, keeping text at 800', (hue, step) => {
+  ])('moves the %s solid fill and its borders up to step %i, leaving the bold fill', (hue, step) => {
     expect(accent(hue)).toContain(`--background-color-accent-solid: var(--color-${hue}-${step});`)
     expect(accent(hue)).toContain(`--background-color-accent-solid-hover: var(--color-${hue}-${step + 100});`)
     expect(accent(hue)).toContain(`--background-color-accent-solid-active: var(--color-${hue}-${step + 200});`)
     expect(accent(hue)).toContain(`--border-color-accent-solid: var(--color-${hue}-${step});`)
-    expect(accent(hue)).toContain(`--text-color-accent: var(--color-${hue}-800);`)
     expect(accent(hue)).toContain(`--background-color-accent-bold: var(--color-${hue}-1000);`)
   })
 
@@ -172,6 +177,30 @@ describe('Accent scopes', () => {
       const [, step] = accent(hue).match(/--background-color-accent-solid: var\(--color-\w+-(\d+)\)/)!
       expect(getContrast(ink, colors[hue][step].$value), hue).toBeGreaterThanOrEqual(4.5)
     }
+  })
+
+  it('reaches 4.5:1 for every hue\'s accent text on a surface', async () => {
+    const { getContrast } = await import('color2k')
+    const { hues } = await import(path.join(process.cwd(), 'lib', 'roles.js'))
+    const colors = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), 'src', 'properties', 'colors.json'), 'utf-8')
+    ).color
+
+    for (const hue of hues) {
+      const [, step] = accent(hue).match(/--text-color-accent: var\(--color-\w+-(\d+)\)/)!
+      expect(getContrast('#fff', colors[hue][step].$value), hue).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('moves orange accent text down the scale with its hover and pressed steps', () => {
+    expect(accent('orange')).toContain('--text-color-accent: var(--color-orange-1000);')
+    expect(accent('orange')).toContain('--text-color-accent-hover: var(--color-orange-1100);')
+    expect(accent('orange')).toContain('--text-color-accent-active: var(--color-orange-1200);')
+    // Their 800 is dark enough for text, so they keep it
+    expect(accent('yellow')).toContain('--text-color-accent: var(--color-yellow-800);')
+    expect(accent('lime')).toContain('--text-color-accent: var(--color-lime-800);')
+    // Fills keep their own shift
+    expect(accent('orange')).toContain('--background-color-accent-solid: var(--color-orange-600);')
   })
 
   it('returns to the brand colour', () => {

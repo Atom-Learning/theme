@@ -32,6 +32,9 @@
     "yellow",
     "orange"
   ],
+  "brightText": {
+    "orange": "1000"
+  },
   "brightFills": {
     "yellow": "500",
     "lime": "600",

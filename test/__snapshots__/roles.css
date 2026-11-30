@@ -50,6 +50,7 @@
   --text-color-icon: var(--color-grey-900);
   --text-color-icon-subtle: var(--color-grey-700);
   --text-color-disabled: var(--color-grey-600);
+  --text-color-faint: var(--color-grey-600);
   --text-color-on-inverse: var(--color-white);
   --text-color-link: var(--color-primary-800);
   --text-color-link-hover: var(--color-primary-900);
@@ -322,9 +323,9 @@
     --background-color-accent-solid-hover: var(--color-orange-700);
     --background-color-accent-solid-active: var(--color-orange-800);
     --background-color-accent-bold: var(--color-orange-1000);
-    --text-color-accent: var(--color-orange-800);
-    --text-color-accent-hover: var(--color-orange-900);
-    --text-color-accent-active: var(--color-orange-1000);
+    --text-color-accent: var(--color-orange-1000);
+    --text-color-accent-hover: var(--color-orange-1100);
+    --text-color-accent-active: var(--color-orange-1200);
     --text-color-on-accent: var(--color-grey-1200);
     --text-color-on-accent-subtle: var(--color-orange-1000);
     --text-color-on-accent-bold: var(--color-white);
