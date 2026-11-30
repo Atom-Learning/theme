@@ -15,6 +15,10 @@ const brandBlock = scopes.slice(
   scopes.indexOf('[data-color-accent=')
 )
 
+const palette = (): Record<string, Record<string, { $value: string }>> =>
+  JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src', 'properties', 'colors.json'), 'utf-8'))
+    .color
+
 const accent = (name: string) => {
   const start = css.indexOf(`[data-color-accent='${name}'] {`)
   expect(start, `${name} missing`).toBeGreaterThan(-1)
@@ -113,12 +117,30 @@ describe('Accent scopes', () => {
     expect(accent('pink')).toContain('--border-color-accent: var(--color-pink-300);')
   })
 
-  it('uses the status tokens for a tone and borrows the steps they lack', () => {
-    expect(accent('danger')).toContain('--background-color-accent-solid: var(--color-danger);')
-    expect(accent('danger')).toContain('--background-color-accent-solid-hover: var(--color-danger-mid);')
-    expect(accent('danger')).toContain('--background-color-accent-subtle: var(--color-danger-light);')
-    expect(accent('danger')).toContain('--background-color-accent-subtle-hover: var(--color-red-200);')
+  it('reads a tone from its own scale, which keeps the status colours and borrows the steps they lack', () => {
+    expect(accent('danger')).toContain('--background-color-accent-solid: var(--color-danger-800);')
+    expect(accent('danger')).toContain('--background-color-accent-solid-hover: var(--color-danger-900);')
+    expect(accent('danger')).toContain('--background-color-accent-subtle: var(--color-danger-100);')
+    expect(accent('danger')).toContain('--background-color-accent-subtle-hover: var(--color-danger-200);')
+
+    const danger = palette().danger
+    // The status colours live on the scale; the named tokens alias them
+    expect(danger.base.$value).toBe('{color.danger.800}')
+    expect(danger.mid.$value).toBe('{color.danger.900}')
+    expect(danger.light.$value).toBe('{color.danger.100}')
+    expect(danger['800'].$value).toMatch(/^hsl\(/)
+    expect(danger['200'].$value).toBe('{color.red.200}')
   })
+
+  it.each(['success', 'warning', 'danger', 'info'])(
+    'keeps the %s scope to its own scale, apart from the grey and white text inks',
+    (tone) => {
+      const scales = [...accent(tone).matchAll(/var\(--color-([a-z]+)/g)].map(([, scale]) => scale)
+      expect(new Set(scales.filter((scale) => !['grey', 'white'].includes(scale)))).toEqual(
+        new Set([tone])
+      )
+    }
+  )
 
   it('gives the neutral tone the same values as the grey hue', () => {
     expect(accent('neutral')).toContain('--background-color-accent-solid: var(--color-grey-800);')
@@ -127,7 +149,25 @@ describe('Accent scopes', () => {
 
   it('keeps warning text readable on its fills', () => {
     expect(accent('warning')).toContain('--text-color-on-accent: var(--color-grey-1200);')
+    // The warning fills are too light for text, so its text is the orange hue's
     expect(accent('warning')).toContain('--text-color-accent: var(--color-warning-text);')
+    expect(palette().warning.text.$value).toBe('{color.orange.1000}')
+  })
+
+  it('steps warning accent text down the scale like the orange hue', () => {
+    expect(accent('warning')).toContain('--text-color-accent-hover: var(--color-warning-1100);')
+    expect(accent('warning')).toContain('--text-color-accent-active: var(--color-warning-1200);')
+    expect(palette().warning['1100'].$value).toBe('{color.orange.1100}')
+    expect(palette().warning['1200'].$value).toBe('{color.orange.1200}')
+
+    const text = (scope: string) =>
+      [...accent(scope).matchAll(/--text-color-accent(?:-hover|-active)?: (var\([^)]+\));/g)].map(
+        ([, value]) => value
+      )
+    // Same colours as orange's accent text, at rest, hover and pressed
+    expect(text('warning').map((value) => value.replace('warning-text', 'warning-1000').replace('warning', 'orange'))).toEqual(
+      text('orange')
+    )
   })
 
   it.each(['orange', 'yellow', 'lime'])('puts the darkest grey on a %s fill', (hue) => {
@@ -154,7 +194,7 @@ describe('Accent scopes', () => {
   })
 
   it('keeps dark text on the warning bold fill', () => {
-    expect(accent('warning')).toContain('--background-color-accent-bold: var(--color-warning-dark);')
+    expect(accent('warning')).toContain('--background-color-accent-bold: var(--color-warning-1000);')
     expect(accent('warning')).toContain('--text-color-on-accent-bold: var(--color-grey-1200);')
   })
 
