@@ -103,15 +103,15 @@ describe('Faint text', () => {
 describe('Shadow roles', () => {
   // Tailwind's default values, not the deprecated --shadow-sm…xl scale, so
   // the roles can move on while the scale stays for existing users
-  it('are plain variables on :root, outside @theme', () => {
-    expect(themeBlock).not.toContain('--shadow-')
-    expect(scopes).toContain(
+  it('are @theme tokens, so Tailwind makes a class for each', () => {
+    expect(themeBlock).toContain(
       '--shadow-floating-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);'
     )
-    expect(scopes).toContain(
+    expect(themeBlock).toContain(
       '--shadow-resting-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);'
     )
-    expect(scopes).toContain('--shadow-edge-top: 0 -6px 6px -1px hsla(0, 0%, 20%, 0.05);')
+    expect(themeBlock).toContain('--shadow-edge-top: 0 -6px 6px -1px hsla(0, 0%, 20%, 0.05);')
+    expect(scopes).not.toContain('--shadow-')
   })
 })
 
