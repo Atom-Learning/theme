@@ -149,20 +149,24 @@ describe('Accent scopes', () => {
 
   it('keeps warning text readable on its fills', () => {
     expect(accent('warning')).toContain('--text-color-on-accent: var(--color-grey-1200);')
-    // The warning fills are too light for text, so its text shade sits at 1100
-    expect(accent('warning')).toContain('--text-color-accent: var(--color-warning-1100);')
-    expect(palette().warning.text.$value).toBe('{color.warning.1100}')
+    // The warning fills are too light for text, so its text is the orange hue's
+    expect(accent('warning')).toContain('--text-color-accent: var(--color-warning-text);')
+    expect(palette().warning.text.$value).toBe('{color.orange.1000}')
   })
 
-  it('darkens warning accent text on hover and press, from its text shade', async () => {
-    expect(accent('warning')).toContain('--text-color-accent-hover: var(--color-warning-1200);')
+  it('steps warning accent text down the scale like the orange hue', () => {
+    expect(accent('warning')).toContain('--text-color-accent-hover: var(--color-warning-1100);')
     expect(accent('warning')).toContain('--text-color-accent-active: var(--color-warning-1200);')
+    expect(palette().warning['1100'].$value).toBe('{color.orange.1100}')
     expect(palette().warning['1200'].$value).toBe('{color.orange.1200}')
 
-    const { getContrast } = await import('color2k')
-    const colors = palette()
-    expect(getContrast('#fff', colors.orange['1200'].$value)).toBeGreaterThan(
-      getContrast('#fff', colors.warning['1100'].$value)
+    const text = (scope: string) =>
+      [...accent(scope).matchAll(/--text-color-accent(?:-hover|-active)?: (var\([^)]+\));/g)].map(
+        ([, value]) => value
+      )
+    // Same colours as orange's accent text, at rest, hover and pressed
+    expect(text('warning').map((value) => value.replace('warning-text', 'warning-1000').replace('warning', 'orange'))).toEqual(
+      text('orange')
     )
   })
 

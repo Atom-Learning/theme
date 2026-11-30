@@ -855,7 +855,7 @@
         "$value": "hsl(41, 100%, 41%)"
       },
       "1100": {
-        "$value": "hsl(24, 100%, 37%)"
+        "$value": "{color.orange.1100}"
       },
       "1200": {
         "$value": "{color.orange.1200}"
@@ -873,7 +873,7 @@
         "$value": "{color.warning.1000}"
       },
       "text": {
-        "$value": "{color.warning.1100}"
+        "$value": "{color.orange.1000}"
       }
     },
     "subject": {

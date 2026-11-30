@@ -287,13 +287,13 @@
   --color-warning-800: hsl(41, 100%, 55%);
   --color-warning-900: hsl(41, 89%, 48%);
   --color-warning-1000: hsl(41, 100%, 41%);
-  --color-warning-1100: hsl(24, 100%, 37%);
+  --color-warning-1100: hsl(17, 94%, 28%);
   --color-warning-1200: hsl(18, 100%, 21%);
   --color-warning-light: hsl(39, 100%, 94%);
   --color-warning: hsl(41, 100%, 55%);
   --color-warning-mid: hsl(41, 89%, 48%);
   --color-warning-dark: hsl(41, 100%, 41%);
-  --color-warning-text: hsl(24, 100%, 37%);
+  --color-warning-text: hsl(18, 93%, 35%);
   --color-subject-english: hsl(333, 75%, 59%);
   --color-subject-maths: hsl(214, 100%, 58%);
   --color-subject-science: hsl(256, 59%, 58%);

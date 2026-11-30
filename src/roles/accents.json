@@ -44,11 +44,11 @@
     "success": {},
     "warning": {
       "roles": {
-        "text.accent": "{color.warning.1100}",
-        "text.accent-hover": "{color.warning.1200}",
+        "text.accent": "{color.warning.text}",
+        "text.accent-hover": "{color.warning.1100}",
         "text.accent-active": "{color.warning.1200}",
         "text.on-accent": "{color.grey.1200}",
-        "text.on-accent-subtle": "{color.warning.1100}",
+        "text.on-accent-subtle": "{color.warning.text}",
         "text.on-accent-bold": "{color.grey.1200}"
       }
     },
