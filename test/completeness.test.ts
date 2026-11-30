@@ -37,7 +37,8 @@ const BASE_FILES = [
   'src/properties/aliases.json',
   'src/properties/sizes.json',
   'src/properties/containers.json',
-  'src/properties/fonts.json'
+  'src/properties/fonts.json',
+  'src/properties/effects.json'
 ]
 
 const baseTokens = BASE_FILES.flatMap((file) => flatten(readJson(file)))
@@ -101,7 +102,7 @@ describe('Output Completeness', () => {
       const kotlin = readOutput('theme-base.kt')
       const excluded = baseTokens.filter((token) => !isNativeToken(token))
 
-      // font.families, size.breakpoint and size.size
+      // font.families, size.breakpoint, size.size and effects.shadows
       expect(excluded.length).toBeGreaterThan(0)
       excluded.forEach((token) => {
         const name = nativeName(token.path)

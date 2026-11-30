@@ -31,6 +31,18 @@ describe('Deprecated aliases', () => {
 
   it('deprecates nothing else', () => {
     expect(read('theme-base.d.ts').match(/@deprecated/g)).toHaveLength(12)
-    expect(read('theme-base.css').match(/@deprecated/g)).toHaveLength(6)
+    expect(read('theme-base.css').match(/@deprecated/g)).toHaveLength(10)
+  })
+})
+
+describe('Deprecated shadow scale', () => {
+  it.each(['sm', 'md', 'lg', 'xl'])('keeps shadow-%s, pointing new work at the roles', async (size) => {
+    const css = read('theme-base.css')
+    const { theme } = await import(path.join(process.cwd(), 'lib', 'theme-base.js'))
+
+    expect(css).toMatch(
+      new RegExp(`/\\* @deprecated Use a shadow role .*\\*/\\n\\s+--shadow-${size}: `)
+    )
+    expect(theme.shadows[size]).toContain('hsla(')
   })
 })

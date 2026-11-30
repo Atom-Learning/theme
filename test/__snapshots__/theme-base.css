@@ -4,6 +4,7 @@
   --font-*: initial;
   --text-*: initial;
   --radius-*: initial;
+  --shadow-*: initial;
   /* @deprecated Use the text-default role (--text-color-default) */
   --color-text-bold: hsl(0, 0%, 12%);
   /* @deprecated Use the text-default role (--text-color-default) */
@@ -334,6 +335,14 @@
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
+  /* @deprecated Use a shadow role (--shadow-floating-*, --shadow-resting-*) */
+  --shadow-sm: 0 1px 3px hsla(0, 0%, 20%, 0.1), 0 1px 2px hsla(0, 0%, 20%, 0.15);
+  /* @deprecated Use a shadow role (--shadow-floating-*, --shadow-resting-*) */
+  --shadow-md: 0 3px 6px hsla(0, 0%, 20%, 0.1), 0 3px 6px hsla(0, 0%, 20%, 0.1);
+  /* @deprecated Use a shadow role (--shadow-floating-*, --shadow-resting-*) */
+  --shadow-lg: 0 10px 20px hsla(0, 0%, 20%, 0.1), 0 6px 6px hsla(0, 0%, 20%, 0.1);
+  /* @deprecated Use a shadow role (--shadow-floating-*, --shadow-resting-*) */
+  --shadow-xl: 0 14px 28px hsla(0, 0%, 20%, 0.15), 0 10px 10px hsla(0, 0%, 20%, 0.1);
   --font-sans: system-ui, -apple-system, 'Helvetica Neue', sans-serif;
   --font-mono: 'SFMono-Regular', Consolas, Menlo, monospace;
   --font-display: system-ui, -apple-system, 'Helvetica Neue', sans-serif;
