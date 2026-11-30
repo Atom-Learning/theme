@@ -146,11 +146,11 @@ export const buildRoles = (): void => {
   const shadows: Record<string, string> = JSON.parse(
     readFileSync(join(root, 'src', 'roles', 'shadows.json'), 'utf-8')
   )
-  // Outside @theme: Tailwind inlines theme shadows into its utilities, and
-  // these have to stay variables so a scheme can change them
-  const shadowScope = `  :root {\n    ${Object.entries(shadows)
-    .map(([name, value]) => `--shadow-${name}: ${value};`)
-    .join('\n    ')}\n  }`
+  // In @theme so Tailwind makes shadow-floating-md and the rest. Tailwind
+  // writes the value into each class, so no scope can change a role later
+  const shadowTokens = Object.entries(shadows).map(
+    ([name, value]) => `--shadow-${name}: ${value};`
+  )
 
   const themesPath = join(root, 'src', 'themes')
   const brandOverrides = Object.entries(brands).map(
@@ -214,12 +214,10 @@ export const buildRoles = (): void => {
   // below <html> (a PDF body, a preview) needs its own copy of these
   const css = `
 @theme static {
-  ${all.join('\n  ')}
+  ${[...all, ...shadowTokens].join('\n  ')}
 }
 
 @layer theme {
-${shadowScope}
-
   ${scopes.join(',\n  ')} {
     ${brandOwned.join('\n    ')}
   }

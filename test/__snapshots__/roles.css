@@ -93,21 +93,18 @@
   --outline-color-focus-inverse: var(--color-white);
   --outline-color-accent: var(--color-primary-800);
   --outline-color-danger: var(--color-danger);
+  --shadow-floating-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-floating-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-floating-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-floating-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-resting-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-resting-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-edge-top: 0 -6px 6px -1px hsla(0, 0%, 20%, 0.05);
+  --shadow-edge-bottom: 0 4px 4px -2px hsla(0, 0%, 12%, 0.1);
+  --shadow-edge-end: 4px 0 4px -2px hsla(0, 0%, 12%, 0.1);
 }
 
 @layer theme {
-  :root {
-    --shadow-floating-sm: var(--shadow-sm);
-    --shadow-floating-md: var(--shadow-md);
-    --shadow-floating-lg: var(--shadow-lg);
-    --shadow-floating-xl: var(--shadow-xl);
-    --shadow-resting-sm: var(--shadow-sm);
-    --shadow-resting-md: var(--shadow-md);
-    --shadow-edge-top: 0 -6px 6px -1px hsla(0, 0%, 20%, 0.05);
-    --shadow-edge-bottom: 0 4px 4px -2px hsla(0, 0%, 12%, 0.1);
-    --shadow-edge-end: 4px 0 4px -2px hsla(0, 0%, 12%, 0.1);
-  }
-
   [data-brand],
   .theme-atom,
   .theme-atom-school,
