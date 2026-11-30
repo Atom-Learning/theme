@@ -52,6 +52,7 @@
     "icon": { "$value": "{color.grey.900}" },
     "icon-subtle": { "$value": "{color.grey.700}" },
     "disabled": { "$value": "{color.grey.600}" },
+    "faint": { "$value": "{color.grey.600}" },
     "on-inverse": { "$value": "{color.white}" },
     "link": { "$value": "{color.primary.800}" },
     "link-hover": { "$value": "{color.primary.900}" },

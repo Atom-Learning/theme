@@ -21,6 +21,8 @@ const ON_FILL: Record<string, string> = {
 
 // The solid fill and its borders; a bright hue moves these up its scale
 const SOLID_FILL = /^(background|border)\.accent-solid(-hover|-active)?$/
+// Text in the accent colour, on a surface; a bright hue moves these down its scale
+const ACCENT_TEXT = /^text\.accent(-hover|-active)?$/
 const DARK_INK = '{color.grey.1200}'
 
 // The scale each brand theme redefines
@@ -56,6 +58,9 @@ interface Accents {
   // Hues whose step 800 is a mid-tone that neither white nor dark text reads
   // well on: their solid fill sits at this lighter step, under dark text
   brightFills?: Record<string, string>
+  // The same hues' step 800 is too light for text on a surface, so accent text
+  // starts at this darker step
+  brightText?: Record<string, string>
   tones: Record<
     string,
     { hue: string; steps: Record<string, string>; roles?: Record<string, string> }
@@ -161,12 +166,15 @@ export const buildRoles = (): void => {
   const accentScopes = [
     accentScope('brand', accentRoles),
     ...accents.hues.map((hue) => {
-      const shift = Number(accents.brightFills?.[hue] ?? 800) - 800
+      const fillShift = Number(accents.brightFills?.[hue] ?? 800) - 800
+      const textShift = Number(accents.brightText?.[hue] ?? 800) - 800
+      const shiftFor = (role: Role): number =>
+        SOLID_FILL.test(key(role)) ? fillShift : ACCENT_TEXT.test(key(role)) ? textShift : 0
       const values = new Map(
         accentRoles.map((role) => [
           key(role),
           remap(role.value, (step) =>
-            `{color.${hue}.${SOLID_FILL.test(key(role)) ? Number(step) + shift : step}}`
+            `{color.${hue}.${Math.min(Number(step) + shiftFor(role), 1200)}}`
           )
         ])
       )
