@@ -1,3 +1,15 @@
+# [6.5.0](https://github.com/Atom-Learning/theme/compare/v6.4.0...v6.5.0) (2026-11-30)
+
+
+### Bug Fixes
+
+* darken yellow-800 and lime-800 instead of moving their text to 900 ([97e2903](https://github.com/Atom-Learning/theme/commit/97e2903e97c0449e6bfc9437aa1275b6f8dad3f6))
+
+
+### Features
+
+* bright hues' accent text and a faint text role ([bd1714b](https://github.com/Atom-Learning/theme/commit/bd1714be925817f05e890250a9ccb2310a31c054))
+
 # [6.4.0](https://github.com/Atom-Learning/theme/compare/v6.3.0...v6.4.0) (2026-11-29)
 
 
