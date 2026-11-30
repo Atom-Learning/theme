@@ -61,10 +61,9 @@ interface Accents {
   // Hues whose step 800 is too light for text on a surface: accent text starts
   // at this darker step
   brightText?: Record<string, string>
-  tones: Record<
-    string,
-    { hue: string; steps: Record<string, string>; roles?: Record<string, string> }
-  >
+  // A tone reads its own palette scale (color.<tone>.100–1200), or a hue's
+  // when it has none
+  tones: Record<string, { hue?: string; roles?: Record<string, string> }>
 }
 
 interface Role {
@@ -192,20 +191,21 @@ export const buildRoles = (): void => {
         }))
       )
     }),
-    ...Object.entries(accents.tones).map(([tone, { hue, steps, roles: own }]) =>
-      accentScope(
+    ...Object.entries(accents.tones).map(([tone, { hue, roles: own }]) => {
+      const scale = hue ?? tone
+      if (!colors[scale]?.['800']) {
+        throw new Error(`Tone ${tone} has no color.${scale} scale`)
+      }
+      return accentScope(
         tone,
         accentRoles.map((role) => ({
           ...role,
           value:
             own?.[`${role.group}.${role.name}`] ??
-            remap(
-              role.value,
-              (step) => steps[step] ?? `{color.${hue}.${step}}`
-            )
+            remap(role.value, (step) => `{color.${scale}.${step}}`)
         }))
       )
-    )
+    })
   ]
 
   const scopes = ['[data-brand]', ...brandSelectors(themesPath)]
