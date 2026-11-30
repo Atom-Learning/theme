@@ -124,9 +124,11 @@ describe('Accent scopes', () => {
     expect(accent('danger')).toContain('--background-color-accent-subtle-hover: var(--color-danger-200);')
 
     const danger = palette().danger
-    expect(danger['800'].$value).toBe('{color.danger.base}')
-    expect(danger['900'].$value).toBe('{color.danger.mid}')
-    expect(danger['100'].$value).toBe('{color.danger.light}')
+    // The status colours live on the scale; the named tokens alias them
+    expect(danger.base.$value).toBe('{color.danger.800}')
+    expect(danger.mid.$value).toBe('{color.danger.900}')
+    expect(danger.light.$value).toBe('{color.danger.100}')
+    expect(danger['800'].$value).toMatch(/^hsl\(/)
     expect(danger['200'].$value).toBe('{color.red.200}')
   })
 
@@ -149,7 +151,7 @@ describe('Accent scopes', () => {
     expect(accent('warning')).toContain('--text-color-on-accent: var(--color-grey-1200);')
     // The warning fills are too light for text, so its text shade sits at 1100
     expect(accent('warning')).toContain('--text-color-accent: var(--color-warning-1100);')
-    expect(palette().warning['1100'].$value).toBe('{color.warning.text}')
+    expect(palette().warning.text.$value).toBe('{color.warning.1100}')
   })
 
   it('darkens warning accent text on hover and press, from its text shade', async () => {
@@ -160,7 +162,7 @@ describe('Accent scopes', () => {
     const { getContrast } = await import('color2k')
     const colors = palette()
     expect(getContrast('#fff', colors.orange['1200'].$value)).toBeGreaterThan(
-      getContrast('#fff', colors.warning.text.$value)
+      getContrast('#fff', colors.warning['1100'].$value)
     )
   })
 
