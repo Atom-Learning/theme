@@ -1,3 +1,11 @@
+# [6.6.0](https://github.com/Atom-Learning/theme/compare/v6.5.1...v6.6.0) (2026-11-30)
+
+
+### Features
+
+* keep our shadow scale (deprecated); give the roles Tailwind's values ([b47be3f](https://github.com/Atom-Learning/theme/commit/b47be3f7be5f19c4cfc248cd7c9fe6820fbe721d))
+* shadow roles as [@theme](https://github.com/theme) tokens, so each has a Tailwind class ([60b859a](https://github.com/Atom-Learning/theme/commit/60b859a42d15bb53c217b7f044123da271c96f3a))
+
 ## [6.5.1](https://github.com/Atom-Learning/theme/compare/v6.5.0...v6.5.1) (2026-11-30)
 
 
