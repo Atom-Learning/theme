@@ -1,3 +1,11 @@
+## [6.5.1](https://github.com/Atom-Learning/theme/compare/v6.5.0...v6.5.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* darken warning accent text on hover and press ([5eee116](https://github.com/Atom-Learning/theme/commit/5eee1169955bbc42c3c91f1a09a1bc5eba64010f))
+* give warning the orange hue's accent text ([dfeff4f](https://github.com/Atom-Learning/theme/commit/dfeff4fc9c5886c8378344574d0fbeadb1995356))
+
 # [6.5.0](https://github.com/Atom-Learning/theme/compare/v6.4.0...v6.5.0) (2026-11-30)
 
 
