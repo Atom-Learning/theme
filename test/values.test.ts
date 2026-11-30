@@ -21,37 +21,14 @@ const toSrgb = (
 
 describe('Value Fidelity', () => {
   describe('Shadows', () => {
-    it('base css should emit full box-shadow values, not just the reset', () => {
+    it("leaves Tailwind's shadow scale in place", async () => {
       const css = readOutput('theme-base.css')
-
-      expect(css).toContain(
-        '--shadow-sm: 0 1px 3px hsla(0, 0%, 20%, 0.1), 0 1px 2px hsla(0, 0%, 20%, 0.15);'
-      )
-      expect(css).toContain(
-        '--shadow-md: 0 3px 6px hsla(0, 0%, 20%, 0.1), 0 3px 6px hsla(0, 0%, 20%, 0.1);'
-      )
-      expect(css).toContain(
-        '--shadow-lg: 0 10px 20px hsla(0, 0%, 20%, 0.1), 0 6px 6px hsla(0, 0%, 20%, 0.1);'
-      )
-      expect(css).toContain(
-        '--shadow-xl: 0 14px 28px hsla(0, 0%, 20%, 0.15), 0 10px 10px hsla(0, 0%, 20%, 0.1);'
-      )
-    })
-
-    it('shadow aliases should be fully resolved, with no unresolved references', async () => {
-      const { theme, properties } = (await import(
+      const { theme } = (await import(
         path.join(process.cwd(), 'lib', 'theme-base.js')
-      )) as {
-        theme: { shadows: Record<string, string> }
-        properties: Record<string, string>
-      }
+      )) as { theme: { shadows?: Record<string, string> } }
 
-      expect(Object.keys(theme.shadows)).toEqual(['sm', 'md', 'lg', 'xl'])
-      Object.values(theme.shadows).forEach((value) => {
-        expect(value).not.toMatch(/[{}]/)
-        expect(value).toContain('hsla(')
-      })
-      expect(properties['--shadow-sm']).toBe(theme.shadows.sm)
+      expect(css).not.toContain('--shadow-')
+      expect(theme.shadows ?? {}).toEqual({})
     })
   })
 

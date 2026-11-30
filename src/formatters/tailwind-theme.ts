@@ -110,7 +110,6 @@ const formatter = (dictionary: Dictionary): string => {
   --font-*: initial;
   --text-*: initial;
   --radius-*: initial;
-  --shadow-*: initial;
 `
     : ''
 

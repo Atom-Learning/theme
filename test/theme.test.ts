@@ -257,7 +257,8 @@ describe('Theme Output Tests', () => {
         expect(css).toContain('--font-*: initial;')
         expect(css).toContain('--text-*: initial;')
         expect(css).toContain('--radius-*: initial;')
-        expect(css).toContain('--shadow-*: initial;')
+        // Tailwind's own shadow scale stays
+        expect(css).not.toContain('--shadow-')
         expect(css).toContain('--default-font-family: var(--font-body);')
         expect(css).toContain('--color-text-bold:')
       })

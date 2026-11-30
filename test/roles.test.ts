@@ -58,7 +58,10 @@ describe('Role tokens', () => {
 
     for (const brand of ['atom', 'atom-school', 'quest']) {
       const available = new Set([...base, ...declared(read(`theme-${brand}.css`))])
-      const missing = used.filter((name) => !available.has(name))
+      // Tailwind's default theme supplies the shadow scale the roles point at
+      const missing = used.filter(
+        (name) => !available.has(name) && !/^--shadow-(2xs|xs|sm|md|lg|xl|2xl)$/.test(name)
+      )
 
       expect(missing, `missing in ${brand}`).toEqual([])
     }
@@ -101,7 +104,7 @@ describe('Faint text', () => {
 })
 
 describe('Shadow roles', () => {
-  it('are plain variables on :root, outside @theme', () => {
+  it("are plain variables on :root, outside @theme, over Tailwind's scale", () => {
     expect(themeBlock).not.toContain('--shadow-')
     expect(scopes).toContain('--shadow-floating-md: var(--shadow-md);')
     expect(scopes).toContain('--shadow-resting-sm: var(--shadow-sm);')
