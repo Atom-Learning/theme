@@ -192,12 +192,13 @@ describe('Accent scopes', () => {
     }
   })
 
-  it('moves bright hues\' accent text down the scale with its hover and pressed steps', () => {
+  it('moves orange accent text down the scale with its hover and pressed steps', () => {
     expect(accent('orange')).toContain('--text-color-accent: var(--color-orange-1000);')
     expect(accent('orange')).toContain('--text-color-accent-hover: var(--color-orange-1100);')
     expect(accent('orange')).toContain('--text-color-accent-active: var(--color-orange-1200);')
-    expect(accent('yellow')).toContain('--text-color-accent: var(--color-yellow-900);')
-    expect(accent('lime')).toContain('--text-color-accent: var(--color-lime-900);')
+    // Their 800 is dark enough for text, so they keep it
+    expect(accent('yellow')).toContain('--text-color-accent: var(--color-yellow-800);')
+    expect(accent('lime')).toContain('--text-color-accent: var(--color-lime-800);')
     // Fills keep their own shift
     expect(accent('orange')).toContain('--background-color-accent-solid: var(--color-orange-600);')
   })

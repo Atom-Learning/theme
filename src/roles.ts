@@ -58,8 +58,8 @@ interface Accents {
   // Hues whose step 800 is a mid-tone that neither white nor dark text reads
   // well on: their solid fill sits at this lighter step, under dark text
   brightFills?: Record<string, string>
-  // The same hues' step 800 is too light for text on a surface, so accent text
-  // starts at this darker step
+  // Hues whose step 800 is too light for text on a surface: accent text starts
+  // at this darker step
   brightText?: Record<string, string>
   tones: Record<
     string,

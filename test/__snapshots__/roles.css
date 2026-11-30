@@ -443,9 +443,9 @@
     --background-color-accent-solid-hover: var(--color-lime-700);
     --background-color-accent-solid-active: var(--color-lime-800);
     --background-color-accent-bold: var(--color-lime-1000);
-    --text-color-accent: var(--color-lime-900);
-    --text-color-accent-hover: var(--color-lime-1000);
-    --text-color-accent-active: var(--color-lime-1100);
+    --text-color-accent: var(--color-lime-800);
+    --text-color-accent-hover: var(--color-lime-900);
+    --text-color-accent-active: var(--color-lime-1000);
     --text-color-on-accent: var(--color-grey-1200);
     --text-color-on-accent-subtle: var(--color-lime-1000);
     --text-color-on-accent-bold: var(--color-white);
@@ -539,9 +539,9 @@
     --background-color-accent-solid-hover: var(--color-yellow-600);
     --background-color-accent-solid-active: var(--color-yellow-700);
     --background-color-accent-bold: var(--color-yellow-1000);
-    --text-color-accent: var(--color-yellow-900);
-    --text-color-accent-hover: var(--color-yellow-1000);
-    --text-color-accent-active: var(--color-yellow-1100);
+    --text-color-accent: var(--color-yellow-800);
+    --text-color-accent-hover: var(--color-yellow-900);
+    --text-color-accent-active: var(--color-yellow-1000);
     --text-color-on-accent: var(--color-grey-1200);
     --text-color-on-accent-subtle: var(--color-yellow-1000);
     --text-color-on-accent-bold: var(--color-white);
