@@ -130,6 +130,21 @@ describe('Accent scopes', () => {
     expect(accent('warning')).toContain('--text-color-accent: var(--color-warning-text);')
   })
 
+  it('darkens warning accent text on hover and press, from its text shade', async () => {
+    expect(accent('warning')).toContain('--text-color-accent-hover: var(--color-orange-1000);')
+    expect(accent('warning')).toContain('--text-color-accent-active: var(--color-orange-1100);')
+
+    const { getContrast } = await import('color2k')
+    const colors = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), 'src', 'properties', 'colors.json'), 'utf-8')
+    ).color
+    const rest = getContrast('#fff', colors.warning.text.$value)
+    const hover = getContrast('#fff', colors.orange['1000'].$value)
+    const active = getContrast('#fff', colors.orange['1100'].$value)
+    expect(hover).toBeGreaterThan(rest)
+    expect(active).toBeGreaterThan(hover)
+  })
+
   it.each(['orange', 'yellow', 'lime'])('puts the darkest grey on a %s fill', (hue) => {
     expect(accent(hue)).toContain('--text-color-on-accent: var(--color-grey-1200);')
   })

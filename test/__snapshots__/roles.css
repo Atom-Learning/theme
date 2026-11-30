@@ -588,8 +588,8 @@
     --background-color-accent-solid-active: var(--color-warning-dark);
     --background-color-accent-bold: var(--color-warning-dark);
     --text-color-accent: var(--color-warning-text);
-    --text-color-accent-hover: var(--color-warning-mid);
-    --text-color-accent-active: var(--color-warning-dark);
+    --text-color-accent-hover: var(--color-orange-1000);
+    --text-color-accent-active: var(--color-orange-1100);
     --text-color-on-accent: var(--color-grey-1200);
     --text-color-on-accent-subtle: var(--color-warning-text);
     --text-color-on-accent-bold: var(--color-grey-1200);

@@ -60,6 +60,8 @@
       },
       "roles": {
         "text.accent": "{color.warning.text}",
+      "text.accent-hover": "{color.orange.1000}",
+      "text.accent-active": "{color.orange.1100}",
         "text.on-accent": "{color.grey.1200}",
         "text.on-accent-subtle": "{color.warning.text}",
         "text.on-accent-bold": "{color.grey.1200}"
