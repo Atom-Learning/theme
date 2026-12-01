@@ -57,7 +57,8 @@ describe('Role tokens', () => {
     const used = [...css.matchAll(/var\((--[\w-]+)\)/g)].map((match) => match[1])
 
     for (const brand of ['atom', 'atom-school', 'quest']) {
-      const available = new Set([...base, ...declared(read(`theme-${brand}.css`))])
+      // roles.css declares the --elevation-* variables its shadow tokens read
+      const available = new Set([...base, ...declared(read(`theme-${brand}.css`)), ...declared(css)])
       const missing = used.filter((name) => !available.has(name))
 
       expect(missing, `missing in ${brand}`).toEqual([])
@@ -104,14 +105,22 @@ describe('Shadow roles', () => {
   // Tailwind's default values, not the deprecated --shadow-sm…xl scale, so
   // the roles can move on while the scale stays for existing users
   it('are @theme tokens, so Tailwind makes a class for each', () => {
-    expect(themeBlock).toContain(
-      '--shadow-floating-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);'
+    expect(themeBlock).toContain('--shadow-floating-md: var(--elevation-floating-md);')
+    expect(themeBlock).toContain('--shadow-edge-top: var(--elevation-edge-top);')
+  })
+
+  // Tailwind writes a theme value into its class, so the class can only follow
+  // a scheme through a variable
+  it('read light values from --elevation-* variables a scheme can change', () => {
+    const root = css.slice(css.indexOf('  :root {'), css.indexOf('}', css.indexOf('  :root {')))
+    expect(root).toContain(
+      '--elevation-floating-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);'
     )
-    expect(themeBlock).toContain(
-      '--shadow-resting-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);'
+    expect(root).toContain(
+      '--elevation-resting-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);'
     )
-    expect(themeBlock).toContain('--shadow-edge-top: 0 -6px 6px -1px hsla(0, 0%, 20%, 0.05);')
-    expect(scopes).not.toContain('--shadow-')
+    expect(root).toContain('--elevation-edge-top: 0 -6px 6px -1px hsla(0, 0%, 20%, 0.05);')
+    expect(root).not.toContain('--shadow-')
   })
 })
 
@@ -306,3 +315,99 @@ describe('Names for consumers', () => {
   })
 })
 
+
+describe('Dark scheme', () => {
+  const darkStart = css.indexOf("[data-color-scheme='dark'],")
+  const dark = css.slice(darkStart, css.indexOf('}', darkStart))
+  const darkAccent = (name: string) => {
+    const start = css.indexOf(`[data-color-scheme='dark'] [data-color-accent='${name}'],`)
+    expect(start, `dark ${name} missing`).toBeGreaterThan(-1)
+    return css.slice(start, css.indexOf('}', start))
+  }
+  const groups = (file: string) =>
+    JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src', 'roles', file), 'utf-8'))
+
+  it('gives every role a dark value', () => {
+    const light = groups('light.json')
+    const darkRoles = groups('dark.json')
+
+    for (const group of Object.keys(light)) {
+      expect(Object.keys(darkRoles[group]), group).toEqual(Object.keys(light[group]))
+    }
+  })
+
+  it('flips surfaces and text onto the dark grey scale, and tells the browser', () => {
+    expect(dark).toContain('color-scheme: dark;')
+    expect(dark).toContain('--background-color-page: var(--color-dark-grey-100);')
+    expect(dark).toContain('--background-color-surface: var(--color-dark-grey-200);')
+    expect(dark).toContain('--text-color-default: var(--color-dark-grey-1200);')
+  })
+
+  it('wins over a brand scope set below it', () => {
+    expect(dark).toContain("[data-color-scheme='dark'] [data-brand],")
+    expect(dark).toContain("[data-color-scheme='dark'] .theme-quest-reports {")
+    expect(darkStart).toBeGreaterThan(css.indexOf("[data-brand='school']"))
+  })
+
+  it('reads the brand from its dark primary scale', () => {
+    expect(dark).toContain('--background-color-accent-solid: var(--color-dark-primary-800);')
+    expect(dark).toContain('--text-color-accent: var(--color-dark-primary-1100);')
+  })
+
+  it("points the accent roles at the hue's dark scale", () => {
+    expect(darkAccent('pink')).toContain('--background-color-accent-subtle: var(--color-dark-pink-300);')
+    expect(darkAccent('pink')).toContain('--background-color-accent-solid: var(--color-dark-pink-800);')
+    expect(darkAccent('pink')).toContain('--background-color-accent-bold: var(--color-dark-pink-600);')
+    expect(darkAccent('pink')).toContain('--text-color-on-accent-subtle: var(--color-dark-pink-1100);')
+  })
+
+  it("gives a tone its hue's dark scale, with no light status tokens", () => {
+    expect(darkAccent('warning')).toContain('--text-color-accent: var(--color-dark-orange-1100);')
+    expect(darkAccent('warning')).not.toContain('warning-text')
+    expect(darkAccent('danger')).toContain('--background-color-accent-solid: var(--color-dark-red-800);')
+  })
+
+  // Radix's grey jumps from 4:1 at step 10 to 8.5:1 at 11, so the quietest
+  // text shares the subtle step rather than miss 4.5:1
+  it('keeps the quietest text readable in dark', () => {
+    expect(dark).toContain('--text-color-subtlest: var(--color-dark-grey-1100);')
+  })
+
+  it('gives overlays a visible border in dark', () => {
+    expect(themeBlock).toContain('--border-color-overlay: var(--color-grey-200);')
+    expect(dark).toContain('--border-color-overlay: var(--color-dark-grey-600);')
+  })
+
+  it('deepens every shadow role in dark', () => {
+    const light = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src', 'roles', 'shadows.json'), 'utf-8'))
+    const darkShadows = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src', 'roles', 'shadows-dark.json'), 'utf-8'))
+
+    expect(Object.keys(darkShadows)).toEqual(Object.keys(light))
+    for (const [name, value] of Object.entries(darkShadows)) {
+      expect(dark).toContain(`--elevation-${name}: ${value};`)
+      expect(dark).toContain(`--shadow-${name}: var(--elevation-${name});`)
+    }
+  })
+
+  it('reaches 4.5:1 for text on every solid and bold fill in dark', async () => {
+    const { getContrast } = await import('color2k')
+    const { accents } = await import(path.join(process.cwd(), 'lib', 'roles.js'))
+    const base = read('theme-base.css')
+    const value = (variable: string) =>
+      base.match(new RegExp(`${variable}: ([^;]+);`))?.[1] ?? variable
+
+    for (const name of accents.filter((accent: string) => accent !== 'brand')) {
+      const scope = darkAccent(name)
+      for (const [fill, text] of [['accent-solid', 'on-accent'], ['accent-bold', 'on-accent-bold']]) {
+        const fillVar = scope.match(new RegExp(`--background-color-${fill}: var\\((--[\\w-]+)\\)`))![1]
+        const textVar = scope.match(new RegExp(`--text-color-${text}: var\\((--[\\w-]+)\\)`))![1]
+        expect(getContrast(value(textVar), value(fillVar)), `${name} ${text}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+
+  it('has a dark scope for every accent', async () => {
+    const { accents } = await import(path.join(process.cwd(), 'lib', 'roles.js'))
+    for (const name of accents) darkAccent(name)
+  })
+})

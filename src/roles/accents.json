@@ -41,8 +41,11 @@
     "orange": "600"
   },
   "tones": {
-    "success": {},
+    "success": {
+      "darkHue": "green"
+    },
     "warning": {
+      "darkHue": "orange",
       "roles": {
         "text.accent": "{color.warning.text}",
         "text.accent-hover": "{color.warning.1100}",
@@ -52,8 +55,12 @@
         "text.on-accent-bold": "{color.grey.1200}"
       }
     },
-    "danger": {},
-    "info": {},
+    "danger": {
+      "darkHue": "red"
+    },
+    "info": {
+      "darkHue": "blue"
+    },
     "neutral": {
       "hue": "grey"
     }
