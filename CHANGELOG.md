@@ -1,3 +1,10 @@
+# [6.7.0](https://github.com/Atom-Learning/theme/compare/v6.6.0...v6.7.0) (2026-12-01)
+
+
+### Features
+
+* media roles for content over photos and video ([f6f02b2](https://github.com/Atom-Learning/theme/commit/f6f02b2a2c3a582944119ac6ca13fd8fe8723de5))
+
 # [6.6.0](https://github.com/Atom-Learning/theme/compare/v6.5.1...v6.6.0) (2026-11-30)
 
 
