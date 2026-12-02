@@ -387,6 +387,14 @@ describe('Dark scheme', () => {
     expect(dark).toContain('--text-color-subtlest: var(--color-dark-grey-1100);')
   })
 
+  // Dark greys need a bigger step than light ones to read as separate, so a
+  // borderless input sits two steps above the surface rather than one
+  it('raises inputs clear of the surface and page in dark', () => {
+    expect(dark).toContain('--background-color-input: var(--color-dark-grey-400);')
+    expect(dark).toContain('--background-color-surface: var(--color-dark-grey-200);')
+    expect(dark).toContain('--background-color-page: var(--color-dark-grey-100);')
+  })
+
   it('gives overlays a visible border in dark', () => {
     expect(themeBlock).toContain('--border-color-overlay: var(--color-grey-200);')
     expect(dark).toContain('--border-color-overlay: var(--color-dark-grey-600);')
