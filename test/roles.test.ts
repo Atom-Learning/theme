@@ -389,8 +389,6 @@ describe('Dark scheme', () => {
     expect(dark).toContain('--text-color-subtlest: var(--color-dark-grey-1100);')
   })
 
-  // Dark greys need a bigger step than light ones to read as separate, so a
-  // borderless input sits two steps above the surface rather than one
   // text-subtlest shares text-subtle's step in dark to stay at 4.5:1, which
   // left placeholders looking like typed text; they get a dimmer step of their own
   it('dims placeholders below subtle text in dark, and only placeholders', () => {
@@ -420,6 +418,8 @@ describe('Dark scheme', () => {
     expect(dark).toContain('--text-color-icon-subtle: var(--color-dark-grey-1000);')
   })
 
+  // Dark greys need a bigger step than light ones to read as separate, so a
+  // borderless input sits two steps above the surface rather than one
   it('raises inputs clear of the surface and page in dark', () => {
     expect(dark).toContain('--background-color-input: var(--color-dark-grey-400);')
     expect(dark).toContain('--background-color-surface: var(--color-dark-grey-200);')
@@ -462,5 +462,24 @@ describe('Dark scheme', () => {
   it('has a dark scope for every accent', async () => {
     const { accents } = await import(path.join(process.cwd(), 'lib', 'roles.js'))
     for (const name of accents) darkAccent(name)
+  })
+})
+
+describe('Role guide', () => {
+  // roles.md ships in the package for people and coding agents choosing a role,
+  // so a role the guide doesn't mention is a role nobody is told how to use
+  it('covers every role and accent', async () => {
+    const guide = fs.readFileSync(path.join(process.cwd(), 'roles.md'), 'utf-8')
+    const names = await import(path.join(process.cwd(), 'lib', 'roles.js'))
+    const utilities = { background: 'bg', text: 'text', border: 'border', outline: 'outline' }
+    const expected = [
+      ...Object.entries(utilities).flatMap(([namespace, utility]) =>
+        names.roles[namespace].map((role: string) => `\`${utility}-${role}\``)
+      ),
+      ...names.shadows.map((role: string) => `\`shadow-${role}\``),
+      ...names.accents.map((accent: string) => `\`${accent}\``)
+    ]
+
+    expect(expected.filter((name) => !guide.includes(name))).toEqual([])
   })
 })

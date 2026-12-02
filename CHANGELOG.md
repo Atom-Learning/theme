@@ -1,3 +1,15 @@
+# [6.8.0](https://github.com/Atom-Learning/theme/compare/v6.7.0...v6.8.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **colors:** darken danger 800 to meet WCAG AA contrast on white ([dd5a3aa](https://github.com/Atom-Learning/theme/commit/dd5a3aad99d8004620184689df7e6ac2c44b3246)), closes [#78](https://github.com/Atom-Learning/theme/issues/78)
+
+
+### Features
+
+* ship a role guide (roles.md) in the package ([eb781f4](https://github.com/Atom-Learning/theme/commit/eb781f48f3d6edc4f53eca01f04becde04438d67))
+
 # [6.7.0](https://github.com/Atom-Learning/theme/compare/v6.6.0...v6.7.0) (2026-12-01)
 
 
