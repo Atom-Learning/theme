@@ -416,6 +416,8 @@
   --color-emerald-1000: hsl(164, 100%, 13%);
   --color-emerald-1100: hsl(150, 34%, 15%);
   --color-emerald-1200: hsl(150, 30%, 9%);
+  --color-shade-600: hsla(0, 0%, 0%, 0.6);
+  --color-shade-750: hsla(0, 0%, 0%, 0.75);
   --color-alpha-100: hsla(0, 0%, 20%, 0.1);
   --color-alpha-150: hsla(0, 0%, 20%, 0.15);
   --color-alpha-200: hsla(0, 0%, 20%, 0.2);

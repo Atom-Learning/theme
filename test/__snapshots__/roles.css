@@ -14,6 +14,8 @@
   --background-color-disabled: var(--color-grey-200);
   --background-color-inverse: var(--color-grey-900);
   --background-color-scrim: var(--color-alpha-600);
+  --background-color-media-scrim: var(--color-shade-600);
+  --background-color-media-scrim-hover: var(--color-shade-750);
   --background-color-accent-subtle: var(--color-primary-100);
   --background-color-accent-subtle-hover: var(--color-primary-200);
   --background-color-accent-subtle-active: var(--color-primary-300);
@@ -52,6 +54,7 @@
   --text-color-disabled: var(--color-grey-600);
   --text-color-faint: var(--color-grey-600);
   --text-color-on-inverse: var(--color-white);
+  --text-color-on-media: var(--color-white);
   --text-color-link: var(--color-primary-800);
   --text-color-link-hover: var(--color-primary-900);
   --text-color-link-visited: var(--color-purple-800);
