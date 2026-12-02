@@ -365,7 +365,7 @@ describe('Dark scheme', () => {
 
   it('reads the brand from its dark primary scale', () => {
     expect(dark).toContain('--background-color-accent-solid: var(--color-dark-primary-900);')
-    expect(dark).toContain('--text-color-accent: var(--color-dark-primary-1100);')
+    expect(dark).toContain('--text-color-accent: var(--color-dark-primary-text);')
   })
 
   it("points the accent roles at the hue's dark scale", () => {
@@ -376,25 +376,39 @@ describe('Dark scheme', () => {
   })
 
   it("gives a tone its own dark scale, with no light status tokens", () => {
-    expect(darkAccent('warning')).toContain('--text-color-accent: var(--color-dark-warning-1100);')
-    expect(darkAccent('warning')).not.toContain('warning-text')
+    expect(darkAccent('warning')).toContain('--text-color-accent: var(--color-dark-warning-text);')
+    expect(darkAccent('warning')).not.toContain('--color-warning-text')
     expect(darkAccent('danger')).toContain('--background-color-accent-solid: var(--color-dark-danger-900);')
     // info's light palette is blue's, so it reads blue's dark scale
     expect(darkAccent('info')).toContain('--background-color-accent-solid: var(--color-dark-blue-900);')
   })
 
-  // Radix's grey jumps from 4:1 at step 10 to 8.5:1 at 11, so the quietest
-  // text shares the subtle step rather than miss 4.5:1
-  it('keeps the quietest text readable in dark', () => {
-    expect(dark).toContain('--text-color-subtlest: var(--color-dark-grey-1100);')
+  // The dark grey scale jumps from lightness 59 to 77 to 95 at 1000-1200, so
+  // grey text reads a ladder of its own, in four levels like light's
+  it('gives grey text its own ladder in dark', () => {
+    expect(dark).toContain('--text-color-default: var(--color-dark-grey-1200);')
+    expect(dark).toContain('--text-color-icon: var(--color-dark-text-icon);')
+    expect(dark).toContain('--text-color-subtle: var(--color-dark-text-subtle);')
+    expect(dark).toContain('--text-color-subtlest: var(--color-dark-text-subtlest);')
   })
 
-  // text-subtlest shares text-subtle's step in dark to stay at 4.5:1, which
-  // left placeholders looking like typed text; they get a dimmer step of their own
-  it('dims placeholders below subtle text in dark, and only placeholders', () => {
+  it('reads coloured text on a surface from each scale\'s text step', () => {
+    expect(darkAccent('pink')).toContain('--text-color-accent: var(--color-dark-pink-text);')
+    expect(dark).toContain('--text-color-success: var(--color-dark-success-text);')
+    // On a tint, text stays on the lighter step 1100
+    expect(darkAccent('pink')).toContain('--text-color-on-accent-subtle: var(--color-dark-pink-1100);')
+  })
+
+  // Light's alpha.600 is grey: on a near-black page it lightens, so dark's is black
+  it('darkens the page behind a scrim in dark', () => {
+    expect(dark).toContain('--background-color-scrim: var(--color-shade-600);')
+  })
+
+  // Placeholders sit below the quietest text, so they don't read as typed text
+  it('dims placeholders below subtlest text in dark, and only placeholders', () => {
     expect(themeBlock).toContain('--text-color-placeholder: var(--color-grey-700);')
     expect(dark).toContain('--text-color-placeholder: var(--color-dark-grey-1000);')
-    expect(dark).toContain('--text-color-subtlest: var(--color-dark-grey-1100);')
+    expect(dark).toContain('--text-color-subtlest: var(--color-dark-text-subtlest);')
   })
 
   it('keeps hover translucent in dark, so it shows on any surface', () => {
@@ -426,9 +440,10 @@ describe('Dark scheme', () => {
     expect(dark).toContain('--background-color-page: var(--color-dark-grey-100);')
   })
 
-  it('gives overlays a visible border in dark', () => {
+  // A faint white keyline: an opaque grey edge read heavy on dark overlays
+  it('gives overlays a faint keyline in dark', () => {
     expect(themeBlock).toContain('--border-color-overlay: var(--color-grey-200);')
-    expect(dark).toContain('--border-color-overlay: var(--color-dark-grey-600);')
+    expect(dark).toContain('--border-color-overlay: var(--color-dark-alpha-40);')
   })
 
   it('deepens every shadow role in dark', () => {

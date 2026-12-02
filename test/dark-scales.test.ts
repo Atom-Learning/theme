@@ -8,6 +8,10 @@ import {
   TINT_CHROMA,
   TINT_CHROMA_BY_SCALE,
   brandBold,
+  brandText,
+  darkTexts,
+  darkTextGreys,
+  relativeSaturation,
   brandScale,
   darkBolds,
   BOLD_ON_PAGE,
@@ -27,7 +31,7 @@ const BRIGHT = brightFills()
 describe('Dark scales', () => {
   it('match what the generator writes', () => {
     expect(read('src', 'properties', 'colors-dark.json')).toEqual(
-      toTokens(darkScales(), darkBolds())
+      toTokens(darkScales(), darkBolds(), darkTexts(), darkTextGreys())
     )
   })
 
@@ -110,12 +114,14 @@ describe('Dark scales', () => {
     if (contrast(steps[8], steps[3]) >= 5) expect(steps[10]).toBe(steps[8])
   })
 
-  // Bold is the light scheme's deep step 1000, unless that is near black on
-  // the dark page (grey, atom-school's navy)
+  // Bold is the light scheme's deep step 1000, a touch deeper, unless that is
+  // near black on the dark page (grey, atom-school's navy)
   it('takes bold fills from the light 1000 step where they show on the page', () => {
     const bolds = darkBolds()
     const page = darkScales().grey[0]
-    expect(bolds.blue).toBe('hsl(228, 82%, 35%)')
+    const blue1000 = toOklch(read('src', 'properties', 'colors.json').color.blue['1000'].$value)
+    expect(blue1000[0] - toOklch(bolds.blue)[0]).toBeCloseTo(0.04, 1)
+    expect(toOklch(bolds.blue)[2]).toBeCloseTo(blue1000[2], -1)
     expect(bolds.grey).toBe(darkScales().grey[5])
     expect(brandBold('atom-school')).toBe(brandScale('atom-school')[5])
     for (const [scale, bold] of Object.entries(bolds)) {
@@ -123,18 +129,49 @@ describe('Dark scales', () => {
     }
   })
 
-  // The brand scope's text on its solid fill is always white, at 5:1 so the
-  // solid sits a little darker than light's
+  // The brand scope's text on its solid fill is always white, at 6:1 so the
+  // solid sits darker than light's
   it.each(Object.keys(BRANDS))('%s takes white text on its dark solid fill', (brand) => {
     const scale = 'hue' in BRANDS[brand] ? darkScales()[BRANDS[brand].hue] : brandScale(brand)
-    expect(contrast('#fff', scale[8])).toBeGreaterThanOrEqual(5)
+    expect(contrast('#fff', scale[8])).toBeGreaterThanOrEqual(6)
+  })
+
+  it('keeps every grey text level readable on surface, overlay and input', () => {
+    const grey = darkScales().grey
+    const levels = [grey[11], ...Object.values(darkTextGreys())]
+    for (let i = 1; i < levels.length; i++) {
+      expect(toOklch(levels[i])[0]).toBeLessThan(toOklch(levels[i - 1])[0])
+    }
+    for (const level of levels) {
+      for (const background of [grey[1], grey[2], grey[3]]) {
+        expect(contrast(level, background)).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+
+  it.each(Object.keys(REFERENCES))("%s's text on a surface reads on surface and overlay", (hue) => {
+    const grey = darkScales().grey
+    const text = darkTexts()[hue]
+    expect(contrast(text, grey[1])).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(text, grey[2])).toBeGreaterThanOrEqual(4.5)
+  })
+
+  // Same chroma at a higher lightness reads greyer, so text keeps light's share
+  // of the most chroma its lightness can hold (success text had read minty)
+  it("keeps success text at light's relative saturation", () => {
+    const light = read('src', 'properties', 'colors.json').color.success['800'].$value
+    const steps = darkScales().success
+    for (const text of [darkTexts().success, steps[10]]) {
+      expect(relativeSaturation(text)).toBeCloseTo(relativeSaturation(light), 1)
+    }
   })
 
   it.each(Object.keys(BRANDS))('%s has the dark primary scale the generator writes', (brand) => {
-    const { bold, ...steps } = read('src', 'themes', brand, 'color.json').color['dark-primary']
+    const { bold, text, ...steps } = read('src', 'themes', brand, 'color.json').color['dark-primary']
     expect(Object.values(steps).map((step) => (step as { $value: string }).$value)).toEqual(
       brandScale(brand)
     )
     expect(bold.$value).toBe(brandBold(brand))
+    expect(text.$value).toBe(brandText(brand))
   })
 })

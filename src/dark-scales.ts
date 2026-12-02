@@ -81,8 +81,15 @@ export const generateScale = (
     bright = false,
     chroma,
     fill,
-    tintChroma = TINT_CHROMA
-  }: { bright?: boolean; chroma?: number; fill?: string; tintChroma?: number } = {}
+    tintChroma = TINT_CHROMA,
+    textSaturation = 1
+  }: {
+    bright?: boolean
+    chroma?: number
+    fill?: string
+    tintChroma?: number
+    textSaturation?: number
+  } = {}
 ) => {
   const ref = reference.map(toOklch)
   const [, ownChroma, cH] = toOklch(color)
@@ -109,13 +116,13 @@ export const generateScale = (
     const [fL, fC, fH] = toOklch(fill)
     steps[8] = fromOklch([fL - BRIGHT_STEP_DOWN, fC, fH])
   }
-  if (cC >= 0.005) steps[10] = textStep(steps[3], cC, cH, lightness[10])
+  if (cC >= 0.005) steps[10] = textOn([steps[3]], TEXT_ON_TINT, textSaturation, cH)
   // A bright solid already reads as text on dark, so its text (and the outlines
   // drawn in the text colour) match it
-  if (bright && contrast(steps[8], steps[3]) >= TEXT_ON_TINT) steps[10] = steps[8]
+  if (bright && contrast(steps[8], steps[3]) >= SOLID_AS_TEXT) steps[10] = steps[8]
   // Rounded and checked before the ramp is built, so the ramp lands on it
   if (!bright) steps[8] = keepWhiteText(toHsl(steps[8]))
-  return capTints(smoothAroundSolid(steps, cH), tintChroma).map(toHsl)
+  return capTints(smoothAroundSolid(steps, cH), tintChroma).map(toHslNearest)
 }
 
 // Steps 2-5 fill large areas (tints, muted fills). Radix keeps a lot of chroma
@@ -131,6 +138,22 @@ const capTints = (steps: string[], cap: number) =>
 const toHsl = (color: string) => {
   const [h, s, l] = parseToHsla(color)
   return `hsl(${Math.round(h) % 360}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`
+}
+
+// Whole-number hsl moves deep, saturated colours by up to ~1.5 OKLCH lightness
+// points, enough to make a ramp jerky. Of the neighbouring whole-number
+// lightnesses, take the one nearest the intended colour's
+const toHslNearest = (color: string) => {
+  const target = toOklch(color)[0]
+  const [h, s, l] = parseToHsla(color)
+  const candidates = [-1, 0, 1].map((step) =>
+    toHsl(`hsl(${h}, ${s * 100}%, ${Math.round(l * 100) + step}%)`)
+  )
+  return candidates.reduce((best, candidate) =>
+    Math.abs(toOklch(candidate)[0] - target) < Math.abs(toOklch(best)[0] - target)
+      ? candidate
+      : best
+  )
 }
 
 // Rounding can tip a solid that only just reached 4.5:1 below it
@@ -150,25 +173,47 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const lerpHue = (a: number, b: number, t: number) =>
   (a + ((((b - a) % 360) + 540) % 360 - 180) * t + 360) % 360
 
-const TEXT_ON_TINT = 5
+// Coloured text on its muted tint (step 4): lighter than text on a surface, so
+// it stays bright on the tint
+const TEXT_ON_TINT = 7
+// Coloured text on a surface sits as close to the solid as stays readable
+export const TEXT_ON_SURFACE = 4.6
+// A bright solid that reaches this on its tint is its own text colour
+const SOLID_AS_TEXT = 5
 
 export const TINT_CHROMA = 0.05
 // Red at the general cap still reads as an alarm-coloured fill behind errors
 export const TINT_CHROMA_BY_SCALE: Record<string, number> = { danger: 0.035 }
 
-const BRIGHT_STEP_DOWN = 0.03
+const BRIGHT_STEP_DOWN = 0.05
 
-// Step 11 is coloured text. Radix's is a pale pastel; this takes the hue's
-// full chroma at the darkest step that still reads on its muted tint (step 4,
-// the lightest tinted fill text sits on), with margin for grey surfaces
-const textStep = (tint: string, chroma: number, hue: number, maxLightness: number) => {
-  let [lo, hi] = [toOklch(tint)[0], maxLightness]
+// The most chroma sRGB can hold at this lightness and hue
+const maxChroma = (L: number, H: number) => {
+  let [lo, hi] = [0, 0.4]
   for (let i = 0; i < 24; i++) {
     const mid = (lo + hi) / 2
-    if (contrast(fromOklch([mid, chroma, hue]), tint) >= TEXT_ON_TINT) hi = mid
-    else lo = mid
+    if (oklchToLinear([L, mid, H]).every((v) => v >= -1e-4 && v <= 1 + 1e-4)) lo = mid
+    else hi = mid
   }
-  return fromOklch([hi, chroma, hue])
+  return lo
+}
+
+/** A colour's chroma as a share of the most its lightness and hue can hold */
+export const relativeSaturation = (color: string) => {
+  const [L, C, H] = toOklch(color)
+  const max = maxChroma(L, H)
+  return max ? Math.min(1, C / max) : 0
+}
+
+// Coloured text keeps light's relative saturation rather than its chroma: the
+// same chroma at a higher lightness reads greyer (success text read minty).
+// It takes the darkest lightness that reaches the ratio on every background
+const textOn = (backgrounds: string[], ratio: number, saturation: number, hue: number) => {
+  for (let L = 0.4; L <= 0.98; L += 0.0025) {
+    const color = fromOklch([L, saturation * maxChroma(L, hue), hue])
+    if (backgrounds.every((background) => contrast(color, background) >= ratio)) return color
+  }
+  return fromOklch([0.98, 0, hue])
 }
 
 // The most saturated step of a light scale: a hue's colourfulness, which its
@@ -201,9 +246,9 @@ const smoothAroundSolid = (steps: string[], hue: number) => {
   return [...steps.slice(0, 5), ...ramped, steps[8], hover, ...steps.slice(10)]
 }
 
-// 5:1 rather than AA's 4.5:1: the same solid reads brighter on dark, so it sits
-// a little darker than light's
-const WHITE_TEXT = 5
+// 6:1 rather than AA's 4.5:1: the same solid reads brighter on dark, so it sits
+// darker than light's
+const WHITE_TEXT = 6
 
 // The most colourful in-gamut solid that white text reaches 4.5:1 on. The
 // lightest such step isn't it: green, for one, holds more chroma a little darker
@@ -325,7 +370,8 @@ export const darkScales = (root = process.cwd()) => {
           ? resolve(colors, colors[hue][brightFills(root)[hue]].$value)
           : undefined,
         chroma: peakChroma(STEPS.map((step) => resolve(colors, colors[hue][step].$value))),
-        tintChroma: TINT_CHROMA_BY_SCALE[hue] ?? TINT_CHROMA
+        tintChroma: TINT_CHROMA_BY_SCALE[hue] ?? TINT_CHROMA,
+        textSaturation: relativeSaturation(resolve(colors, colors[hue]['800'].$value))
       })
     ])
   )
@@ -337,8 +383,63 @@ export const darkScales = (root = process.cwd()) => {
 // scale's own 600 stands in
 export const BOLD_ON_PAGE = 1.3
 
-const darkBold = (light1000: string, darkSteps: string[], darkPage: string) =>
-  contrast(light1000, darkPage) >= BOLD_ON_PAGE ? light1000 : darkSteps[5]
+// A touch deeper than light's: the same fill reads lighter against dark
+const BOLD_STEP_DOWN = 0.04
+
+const darkBold = (light1000: string, darkSteps: string[], darkPage: string) => {
+  const [L, C, H] = toOklch(light1000)
+  const bold = toHsl(fromOklch([L - BOLD_STEP_DOWN, C, H]))
+  return contrast(bold, darkPage) >= BOLD_ON_PAGE ? bold : darkSteps[5]
+}
+
+// Coloured text on a surface (text-accent, text-success…): as close to the
+// solid as reads on the surfaces it sits on, at light's relative saturation.
+// A bright solid already reads, so it is its own text
+const darkText = (light800: string, steps: string[], surfaces: string[], bright: boolean) =>
+  bright && surfaces.every((surface) => contrast(steps[8], surface) >= TEXT_ON_SURFACE)
+    ? steps[8]
+    : readableHsl(textOn(surfaces, TEXT_ON_SURFACE, relativeSaturation(light800), toOklch(steps[8])[2]), surfaces)
+
+// Rounding to whole-number hsl can tip text that only just reached the ratio
+// below 4.5:1, so it steps up a percent of lightness until it reads
+const readableHsl = (color: string, backgrounds: string[]) => {
+  const [h, s, l] = parseToHsla(color)
+  let lightness = Math.round(l * 100)
+  let value = toHsl(color)
+  while (backgrounds.some((background) => contrast(value, background) < 4.5)) {
+    lightness += 1
+    value = toHsl(`hsl(${h}, ${s * 100}%, ${lightness}%)`)
+  }
+  return value
+}
+
+/** Each scale's coloured text on a surface */
+export const darkTexts = (root = process.cwd()) => {
+  const { color: colors }: { color: Colors } = JSON.parse(
+    readFileSync(join(root, 'src', 'properties', 'colors.json'), 'utf-8')
+  )
+  const scales = darkScales(root)
+  const surfaces = [scales.grey[1], scales.grey[2]]
+  return Object.fromEntries(
+    Object.entries(scales).map(([hue, steps]) => [
+      hue,
+      // Neutral accent text is light's grey-800, the subtle text step
+      hue === 'grey'
+        ? toHsl(fromOklch([TEXT_LADDER.subtle, 0, 0]))
+        : darkText(resolve(colors, colors[hue]['800'].$value), steps, surfaces, hue in brightFills(root))
+    ])
+  )
+}
+
+// Grey text on dark, in four levels like light's: the 12-step scale jumps from
+// lightness 59 to 77 to 95, so labels fell to the captions' grey
+export const TEXT_LADDER = { icon: 0.88, subtle: 0.8, subtlest: 0.72 }
+
+/** Dark grey text tokens, each readable on surface, overlay and input */
+export const darkTextGreys = (root = process.cwd()) =>
+  Object.fromEntries(
+    Object.entries(TEXT_LADDER).map(([name, L]) => [name, toHsl(fromOklch([L, 0, 0]))])
+  )
 
 /** Each scale's bold fill, from its light step 1000 */
 export const darkBolds = (root = process.cwd()) => {
@@ -356,7 +457,9 @@ export const darkBolds = (root = process.cwd()) => {
 
 export const toTokens = (
   scales: Record<string, string[]>,
-  bolds: Record<string, string> = {}
+  bolds: Record<string, string> = {},
+  texts: Record<string, string> = {},
+  greys: Record<string, string> = {}
 ) => ({
   color: {
     $type: 'color',
@@ -365,10 +468,18 @@ export const toTokens = (
         `dark-${hue}`,
         {
           ...Object.fromEntries(steps.map((value, i) => [STEPS[i], { $value: value }])),
-          ...(bolds[hue] ? { bold: { $value: bolds[hue] } } : {})
+          ...(bolds[hue] ? { bold: { $value: bolds[hue] } } : {}),
+          ...(texts[hue] ? { text: { $value: texts[hue] } } : {})
         }
       ])
-    )
+    ),
+    ...(Object.keys(greys).length
+      ? {
+          'dark-text': Object.fromEntries(
+            Object.entries(greys).map(([name, value]) => [name, { $value: value }])
+          )
+        }
+      : {})
   }
 })
 
@@ -401,6 +512,25 @@ export const brandBold = (brand: string, root = process.cwd()) => {
   return darkBold(light1000, generateBrandScale(brand, source, root), darkScales(root).grey[0])
 }
 
+/** A brand's dark coloured text on a surface */
+export const brandText = (brand: string, root = process.cwd()) => {
+  const source = BRANDS[brand]
+  if ('hue' in source) return `{color.dark-${source.hue}.text}`
+  const { color: colors }: { color: Colors } = JSON.parse(
+    readFileSync(join(root, 'src', 'properties', 'colors.json'), 'utf-8')
+  )
+  const { color: own }: { color: Colors } = JSON.parse(
+    readFileSync(join(root, 'src', 'themes', brand, 'color.json'), 'utf-8')
+  )
+  const grey = darkScales(root).grey
+  return darkText(
+    resolve({ ...colors, ...own }, own.primary['800'].$value),
+    generateBrandScale(brand, source, root),
+    [grey[1], grey[2]],
+    false
+  )
+}
+
 const generateBrandScale = (
   brand: string,
   source: { solid: string; reference: string },
@@ -414,7 +544,8 @@ const generateBrandScale = (
   )
   const all = { ...colors, ...own }
   return generateScale(resolve(all, source.solid), RADIX_DARK[source.reference], {
-    chroma: peakChroma(STEPS.map((step) => resolve(all, own.primary[step].$value)))
+    chroma: peakChroma(STEPS.map((step) => resolve(all, own.primary[step].$value))),
+    textSaturation: relativeSaturation(resolve(all, own.primary['800'].$value))
   })
 }
 
@@ -424,7 +555,8 @@ const writeBrand = (brand: string, root = process.cwd()) => {
   delete tokens.color.dark
   tokens.color['dark-primary'] = {
     ...Object.fromEntries(brandScale(brand, root).map((value, i) => [STEPS[i], { $value: value }])),
-    bold: { $value: brandBold(brand, root) }
+    bold: { $value: brandBold(brand, root) },
+    text: { $value: brandText(brand, root) }
   }
   writeFileSync(file, `${JSON.stringify(tokens, null, 2)}\n`)
 }
@@ -438,7 +570,7 @@ if (process.argv.includes('--write')) {
   if (problems.length) console.warn(problems.join('\n'))
   writeFileSync(
     join(process.cwd(), 'src', 'properties', 'colors-dark.json'),
-    `${JSON.stringify(toTokens(scales, darkBolds()), null, 2)}\n`
+    `${JSON.stringify(toTokens(scales, darkBolds(), darkTexts(), darkTextGreys()), null, 2)}\n`
   )
   console.log(`Wrote ${Object.keys(scales).length} dark scales`)
 }

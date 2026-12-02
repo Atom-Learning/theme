@@ -40,7 +40,7 @@
       "$value": "{color.dark-grey.1200}"
     },
     "scrim": {
-      "$value": "{color.alpha.600}"
+      "$value": "{color.shade.600}"
     },
     "media-scrim": {
       "$value": "{color.shade.600}"
@@ -144,13 +144,13 @@
       "$value": "{color.dark-grey.1200}"
     },
     "subtle": {
-      "$value": "{color.dark-grey.1100}"
+      "$value": "{color.dark-text.subtle}"
     },
     "subtlest": {
-      "$value": "{color.dark-grey.1100}"
+      "$value": "{color.dark-text.subtlest}"
     },
     "icon": {
-      "$value": "{color.dark-grey.1100}"
+      "$value": "{color.dark-text.icon}"
     },
     "icon-subtle": {
       "$value": "{color.dark-grey.1000}"
@@ -180,7 +180,7 @@
       "$value": "{color.dark-purple.1100}"
     },
     "accent": {
-      "$value": "{color.dark-primary.1100}"
+      "$value": "{color.dark-primary.text}"
     },
     "accent-hover": {
       "$value": "{color.dark-primary.1200}"
@@ -198,7 +198,7 @@
       "$value": "{color.white}"
     },
     "success": {
-      "$value": "{color.dark-success.1100}"
+      "$value": "{color.dark-success.text}"
     },
     "on-success": {
       "$value": "{color.white}"
@@ -207,7 +207,7 @@
       "$value": "{color.dark-success.1100}"
     },
     "warning": {
-      "$value": "{color.dark-warning.1100}"
+      "$value": "{color.dark-warning.text}"
     },
     "on-warning": {
       "$value": "{color.white}"
@@ -216,7 +216,7 @@
       "$value": "{color.dark-warning.1100}"
     },
     "danger": {
-      "$value": "{color.dark-danger.1100}"
+      "$value": "{color.dark-danger.text}"
     },
     "on-danger": {
       "$value": "{color.white}"
@@ -225,7 +225,7 @@
       "$value": "{color.dark-danger.1100}"
     },
     "info": {
-      "$value": "{color.dark-blue.1100}"
+      "$value": "{color.dark-blue.text}"
     },
     "on-info": {
       "$value": "{color.white}"
@@ -245,7 +245,7 @@
       "$value": "{color.dark-grey.700}"
     },
     "overlay": {
-      "$value": "{color.dark-grey.600}"
+      "$value": "{color.dark-alpha.40}"
     },
     "control": {
       "$value": "{color.dark-grey.900}"
