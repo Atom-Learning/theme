@@ -7,6 +7,8 @@ import {
   REFERENCES,
   brandScale,
   checkScale,
+  contrast,
+  toOklch,
   darkScales,
   toTokens
 } from '../src/dark-scales.ts'
@@ -31,6 +33,22 @@ describe('Dark scales', () => {
       expect(checkScale(hue, darkScales()[hue])).toEqual([])
     }
   )
+
+  it.each(Object.keys(REFERENCES).filter((hue) => hue !== 'grey'))(
+    '%s ramps evenly into its solid step, not a lone bright step',
+    (hue) => {
+      const [L, C] = [0, 1].map((at) => darkScales()[hue].map((step) => toOklch(step)[at]))
+      for (let i = 5; i <= 8; i++) expect(C[i]).toBeGreaterThan(C[i - 1])
+      const gaps = [5, 6, 7, 8].map((i) => L[i] - L[i - 1])
+      for (const gap of gaps) expect(gap).toBeCloseTo(gaps[0], 2)
+    }
+  )
+
+  // The brand scope's text on its solid fill is always white
+  it.each(Object.keys(BRANDS))('%s takes white text on its dark solid fill', (brand) => {
+    const scale = 'hue' in BRANDS[brand] ? darkScales()[BRANDS[brand].hue] : brandScale(brand)
+    expect(contrast('#fff', scale[8])).toBeGreaterThanOrEqual(4.5)
+  })
 
   it.each(Object.keys(BRANDS))('%s has the dark primary scale the generator writes', (brand) => {
     const written = read('src', 'themes', brand, 'color.json').color['dark-primary']

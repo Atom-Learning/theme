@@ -13,13 +13,23 @@ const PROPERTY: Record<string, string> = {
   outline: 'outline-color'
 }
 
-// Text roles and the step of the fill each one sits on, per scheme
-const ON_FILL: Record<Scheme, Record<string, string>> = {
-  light: { 'on-accent': '800', 'on-accent-bold': '1000' },
-  dark: { 'on-accent': '800', 'on-accent-bold': '600' }
+// Text roles and the fill role each one sits on
+const ON_FILL: Record<string, string> = {
+  'on-accent': 'background.accent-solid',
+  'on-accent-bold': 'background.accent-bold'
 }
 
-type Scheme = 'light' | 'dark'
+// The solid fill and its borders; a bright hue moves these up its scale
+const SOLID_FILL = /^(background|border)\.accent-solid(-hover|-active)?$/
+// Text in the accent colour, on a surface; a bright hue moves these down its scale
+const ACCENT_TEXT = /^text\.accent(-hover|-active)?$/
+
+// Dark fills sit at fixed dark steps; bright hues need no shift as text is
+// picked by contrast
+const DARK_ON_FILL: Record<string, string> = {
+  'on-accent': '900',
+  'on-accent-bold': '600'
+}
 const DARK_INK = '{color.grey.1200}'
 
 // The scale each brand theme redefines
@@ -50,13 +60,22 @@ const brandSelectors = (themesPath: string): string[] =>
 
 interface Accents {
   hues: string[]
+  // Hues for telling items apart (avatars, tags, chart series) where none
+  // means anything. Consumers pick by index, so the order is the contract:
+  // only append, or every assigned colour shifts
+  categoricalHues: string[]
+  // Hues whose step 800 is a mid-tone that neither white nor dark text reads
+  // well on: their solid fill sits at this lighter step, under dark text
+  brightFills?: Record<string, string>
+  // Hues whose step 800 is too light for text on a surface: accent text starts
+  // at this darker step
+  brightText?: Record<string, string>
+  // A tone reads its own palette scale (color.<tone>.100–1200), or a hue's
+  // when it has none
+  // darkHue: the dark scale a tone reads, as tones have no dark palette of their own
   tones: Record<
     string,
-    {
-      hue: string
-      steps: Record<string, string>
-      roles?: Record<string, string>
-    }
+    { hue?: string; darkHue?: string; roles?: Record<string, string> }
   >
 }
 
@@ -121,6 +140,13 @@ export const buildRoles = (): void => {
     readFileSync(join(root, 'src', 'roles', 'accents.json'), 'utf-8')
   )
 
+  const unknownHues = accents.categoricalHues.filter(
+    (hue) => !accents.hues.includes(hue)
+  )
+  if (unknownHues.length) {
+    throw new Error(`categoricalHues has no accent scope for: ${unknownHues.join(', ')}`)
+  }
+
   type Scales = Record<string, Record<string, { $value: string }>>
   const { color: colors }: { color: Scales } = JSON.parse(
     readFileSync(join(root, 'src', 'properties', 'colors.json'), 'utf-8')
@@ -161,11 +187,14 @@ export const buildRoles = (): void => {
   const shadows: Record<string, string> = JSON.parse(
     readFileSync(join(root, 'src', 'roles', 'shadows.json'), 'utf-8')
   )
-  // Outside @theme: Tailwind inlines theme shadows into its utilities, and
-  // these have to stay variables so a scheme can change them
-  const shadowScope = `  :root {\n    ${Object.entries(shadows)
-    .map(([name, value]) => `--shadow-${name}: ${value};`)
-    .join('\n    ')}\n  }`
+  // In @theme so Tailwind makes shadow-floating-md and the rest. Tailwind
+  // writes a theme value into each class, so the value is a variable a scheme
+  // can change; a var() also keeps the class composing with ring-*
+  const shadowTokens = Object.keys(shadows).map(
+    (name) => `--shadow-${name}: var(--elevation-${name});`
+  )
+  const elevations = (values: Record<string, string>): string[] =>
+    Object.entries(values).map(([name, value]) => `--elevation-${name}: ${value};`)
 
   // Dark surfaces need deeper shadows to show at all; overlays lean on
   // border-overlay for their edge
@@ -181,52 +210,75 @@ export const buildRoles = (): void => {
         .map((role) => declare({ ...role, value: own[key(role)] }))
         .join('\n    ')}\n  }`
   )
-  const accentScopes = (
-    roleList: Role[],
-    selector: (name: string) => string,
-    scheme: Scheme
-  ): string[] => {
-    const accentRoles = roleList.filter(isAccent)
-    const onFill = ON_FILL[scheme]
-    // A hue's text on its fills follows contrast in either scheme
-    const forHue = (hue: string, role: Role): string => {
-      if (onFill[role.name]) {
-        const scale = scheme === 'dark' ? darkColors : colors
-        return inkOn(scale[hue][onFill[role.name]].$value, ink)
-      }
-      return scheme === 'dark'
-        ? remapDark(role.value, hue)
-        : remap(role.value, (step) => `{color.${hue}.${step}}`)
-    }
-    return [
-      accentScope(selector('brand'), accentRoles),
-      ...accents.hues.map((hue) =>
-        accentScope(
-          selector(hue),
-          accentRoles.map((role) => ({ ...role, value: forHue(hue, role) }))
-        )
-      ),
-      ...Object.entries(accents.tones).map(([tone, scale]) =>
-        accentScope(
-          selector(tone),
-          accentRoles.map((role) => ({
-            ...role,
-            value:
-              scheme === 'dark'
-                ? forHue(scale.hue, role)
-                : (scale.roles?.[`${role.group}.${role.name}`] ??
-                  remap(
-                    role.value,
-                    (step) =>
-                      scale.steps[step] ?? `{color.${scale.hue}.${step}}`
-                  ))
-          }))
-        )
+
+  const accentRoles = list.filter(isAccent)
+  const lightScopes = [
+    accentScope(lightAccent('brand'), accentRoles),
+    ...accents.hues.map((hue) => {
+      const fillShift = Number(accents.brightFills?.[hue] ?? 800) - 800
+      const textShift = Number(accents.brightText?.[hue] ?? 800) - 800
+      const shiftFor = (role: Role): number =>
+        SOLID_FILL.test(key(role)) ? fillShift : ACCENT_TEXT.test(key(role)) ? textShift : 0
+      const values = new Map(
+        accentRoles.map((role) => [
+          key(role),
+          remap(role.value, (step) =>
+            `{color.${hue}.${Math.min(Number(step) + shiftFor(role), 1200)}}`
+          )
+        ])
       )
-    ]
-  }
+      const colorOf = (value: string): string => {
+        const [, scale, step] = reference(value).match(/^color\.(\w+)\.(\d+)$/) ?? []
+        return colors[scale][step].$value
+      }
+      return accentScope(
+        lightAccent(hue),
+        accentRoles.map((role) => ({
+          ...role,
+          value: ON_FILL[role.name]
+            ? inkOn(colorOf(values.get(ON_FILL[role.name])!), ink)
+            : values.get(key(role))!
+        }))
+      )
+    }),
+    ...Object.entries(accents.tones).map(([tone, { hue, roles: own }]) => {
+      const scale = hue ?? tone
+      if (!colors[scale]?.['800']) {
+        throw new Error(`Tone ${tone} has no color.${scale} scale`)
+      }
+      return accentScope(
+        lightAccent(tone),
+        accentRoles.map((role) => ({
+          ...role,
+          value:
+            own?.[`${role.group}.${role.name}`] ??
+            remap(role.value, (step) => `{color.${scale}.${step}}`)
+        }))
+      )
+    })
+  ]
 
   const darkList = readRoles(join(root, 'src', 'roles', 'dark.json'))
+  const darkAccentRoles = darkList.filter(isAccent)
+  const darkHueScope = (name: string, hue: string): string => {
+    if (!darkColors[hue]) throw new Error(`${name} has no color.dark-${hue} scale`)
+    return accentScope(
+      darkAccent(name),
+      darkAccentRoles.map((role) => ({
+        ...role,
+        value: DARK_ON_FILL[role.name]
+          ? inkOn(darkColors[hue][DARK_ON_FILL[role.name]].$value, ink)
+          : remapDark(role.value, hue)
+      }))
+    )
+  }
+  const darkScopes = [
+    accentScope(darkAccent('brand'), darkAccentRoles),
+    ...accents.hues.map((hue) => darkHueScope(hue, hue)),
+    ...Object.entries(accents.tones).map(([tone, { hue, darkHue }]) =>
+      darkHueScope(tone, darkHue ?? hue ?? tone)
+    )
+  ]
 
   const scopes = ['[data-brand]', ...brandSelectors(themesPath)]
 
@@ -236,27 +288,25 @@ export const buildRoles = (): void => {
     color-scheme: dark;
     ${[
       ...darkList.map(declare),
-      ...Object.entries(darkShadows).map(
-        ([name, value]) => `--shadow-${name}: ${value};`
+      ...elevations(darkShadows),
+      // --shadow-* resolved its var() on :root, above this scope
+      ...Object.keys(darkShadows).map(
+        (name) => `--shadow-${name}: var(--elevation-${name});`
       )
     ].join('\n    ')}
   }`
 
   // A custom property resolves var() where it is declared, so a brand set
   // below <html> (a PDF body, a preview) needs its own copy of these
-  // Tailwind bakes a theme shadow's value into its class, so these classes
-  // read the role variables and follow the scheme
-  const shadowUtilities = Object.keys(shadows)
-    .map((name) => `@utility shadow-${name} {\n  box-shadow: var(--shadow-${name});\n}`)
-    .join('\n\n')
-
   const css = `
 @theme static {
-  ${all.join('\n  ')}
+  ${[...all, ...shadowTokens].join('\n  ')}
 }
 
 @layer theme {
-${shadowScope}
+  :root {
+    ${elevations(shadows).join('\n    ')}
+  }
 
   ${scopes.join(',\n  ')} {
     ${brandOwned.join('\n    ')}
@@ -264,13 +314,11 @@ ${shadowScope}
 
 ${[
   ...brandOverrides,
-  ...accentScopes(list, lightAccent, 'light'),
+  ...lightScopes,
   darkScope,
-  ...accentScopes(darkList, darkAccent, 'dark')
+  ...darkScopes
 ].join('\n\n')}
 }
-
-${shadowUtilities}
 `
 
   writeFileSync(join(root, 'lib', 'roles.css'), css, 'utf-8')
@@ -278,6 +326,7 @@ ${shadowUtilities}
   const names = {
     brands: Object.values(BRANDS),
     hues: accents.hues,
+    categoricalHues: accents.categoricalHues,
     tones: Object.keys(accents.tones),
     accents: ['brand', ...accents.hues, ...Object.keys(accents.tones)],
     roles: Object.fromEntries(
@@ -301,6 +350,7 @@ ${shadowUtilities}
     join(root, 'lib', 'roles.d.ts'),
     `export type Brand = ${union(names.brands)}
 export type ColorHue = ${union(names.hues)}
+export type CategoricalHue = ${union(names.categoricalHues)}
 export type ColorTone = ${union(names.tones)}
 export type ColorAccent = 'brand' | ColorHue | ColorTone
 
@@ -320,6 +370,8 @@ export type ColorRoleVariable =
 
 export declare const brands: Brand[]
 export declare const hues: ColorHue[]
+/** Ordered for picking by index: new hues are only ever appended */
+export declare const categoricalHues: readonly [${names.categoricalHues.map((h) => `'${h}'`).join(', ')}]
 export declare const tones: ColorTone[]
 export declare const accents: ColorAccent[]
 export declare const shadows: ShadowRole[]

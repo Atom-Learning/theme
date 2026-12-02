@@ -15,6 +15,10 @@ const brandBlock = scopes.slice(
   scopes.indexOf('[data-color-accent=')
 )
 
+const palette = (): Record<string, Record<string, { $value: string }>> =>
+  JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src', 'properties', 'colors.json'), 'utf-8'))
+    .color
+
 const accent = (name: string) => {
   const start = css.indexOf(`[data-color-accent='${name}'] {`)
   expect(start, `${name} missing`).toBeGreaterThan(-1)
@@ -53,7 +57,7 @@ describe('Role tokens', () => {
     const used = [...css.matchAll(/var\((--[\w-]+)\)/g)].map((match) => match[1])
 
     for (const brand of ['atom', 'atom-school', 'quest']) {
-      // roles.css declares the shadow role variables its utilities read
+      // roles.css declares the --elevation-* variables its shadow tokens read
       const available = new Set([...base, ...declared(read(`theme-${brand}.css`)), ...declared(css)])
       const missing = used.filter((name) => !available.has(name))
 
@@ -84,16 +88,39 @@ describe('Role tokens', () => {
   })
 })
 
-// grey-1200 on yellow-800 is 4.47:1. Accepted until yellow-800 is darkened;
-// the floor stops it getting worse
-const ACCEPTED_BELOW_AA: Record<string, number> = { yellow: 4.45 }
+describe('Surface border', () => {
+  it('matches the surface fill, so it separates an element from what is behind it', () => {
+    expect(themeBlock).toContain('--border-color-surface: var(--color-white);')
+    expect(themeBlock).toContain('--background-color-surface: var(--color-white);')
+  })
+})
+
+describe('Faint text', () => {
+  it('is a role of its own, for quiet content that stays usable', () => {
+    expect(themeBlock).toContain('--text-color-faint: var(--color-grey-600);')
+  })
+})
 
 describe('Shadow roles', () => {
-  it('are plain variables on :root, outside @theme', () => {
-    expect(themeBlock).not.toContain('--shadow-')
-    expect(scopes).toContain('--shadow-floating-md: var(--shadow-md);')
-    expect(scopes).toContain('--shadow-resting-sm: var(--shadow-sm);')
-    expect(scopes).toContain('--shadow-edge-top: 0 -6px 6px -1px hsla(0, 0%, 20%, 0.05);')
+  // Tailwind's default values, not the deprecated --shadow-sm…xl scale, so
+  // the roles can move on while the scale stays for existing users
+  it('are @theme tokens, so Tailwind makes a class for each', () => {
+    expect(themeBlock).toContain('--shadow-floating-md: var(--elevation-floating-md);')
+    expect(themeBlock).toContain('--shadow-edge-top: var(--elevation-edge-top);')
+  })
+
+  // Tailwind writes a theme value into its class, so the class can only follow
+  // a scheme through a variable
+  it('read light values from --elevation-* variables a scheme can change', () => {
+    const root = css.slice(css.indexOf('  :root {'), css.indexOf('}', css.indexOf('  :root {')))
+    expect(root).toContain(
+      '--elevation-floating-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);'
+    )
+    expect(root).toContain(
+      '--elevation-resting-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);'
+    )
+    expect(root).toContain('--elevation-edge-top: 0 -6px 6px -1px hsla(0, 0%, 20%, 0.05);')
+    expect(root).not.toContain('--shadow-')
   })
 })
 
@@ -105,12 +132,30 @@ describe('Accent scopes', () => {
     expect(accent('pink')).toContain('--border-color-accent: var(--color-pink-300);')
   })
 
-  it('uses the status tokens for a tone and borrows the steps they lack', () => {
-    expect(accent('danger')).toContain('--background-color-accent-solid: var(--color-danger);')
-    expect(accent('danger')).toContain('--background-color-accent-solid-hover: var(--color-danger-mid);')
-    expect(accent('danger')).toContain('--background-color-accent-subtle: var(--color-danger-light);')
-    expect(accent('danger')).toContain('--background-color-accent-subtle-hover: var(--color-red-200);')
+  it('reads a tone from its own scale, which keeps the status colours and borrows the steps they lack', () => {
+    expect(accent('danger')).toContain('--background-color-accent-solid: var(--color-danger-800);')
+    expect(accent('danger')).toContain('--background-color-accent-solid-hover: var(--color-danger-900);')
+    expect(accent('danger')).toContain('--background-color-accent-subtle: var(--color-danger-100);')
+    expect(accent('danger')).toContain('--background-color-accent-subtle-hover: var(--color-danger-200);')
+
+    const danger = palette().danger
+    // The status colours live on the scale; the named tokens alias them
+    expect(danger.base.$value).toBe('{color.danger.800}')
+    expect(danger.mid.$value).toBe('{color.danger.900}')
+    expect(danger.light.$value).toBe('{color.danger.100}')
+    expect(danger['800'].$value).toMatch(/^hsl\(/)
+    expect(danger['200'].$value).toBe('{color.red.200}')
   })
+
+  it.each(['success', 'warning', 'danger', 'info'])(
+    'keeps the %s scope to its own scale, apart from the grey and white text inks',
+    (tone) => {
+      const scales = [...accent(tone).matchAll(/var\(--color-([a-z]+)/g)].map(([, scale]) => scale)
+      expect(new Set(scales.filter((scale) => !['grey', 'white'].includes(scale)))).toEqual(
+        new Set([tone])
+      )
+    }
+  )
 
   it('gives the neutral tone the same values as the grey hue', () => {
     expect(accent('neutral')).toContain('--background-color-accent-solid: var(--color-grey-800);')
@@ -118,12 +163,42 @@ describe('Accent scopes', () => {
   })
 
   it('keeps warning text readable on its fills', () => {
-    expect(accent('warning')).toContain('--text-color-on-accent: var(--color-grey-800);')
+    expect(accent('warning')).toContain('--text-color-on-accent: var(--color-grey-1200);')
+    // The warning fills are too light for text, so its text is the orange hue's
     expect(accent('warning')).toContain('--text-color-accent: var(--color-warning-text);')
+    expect(palette().warning.text.$value).toBe('{color.orange.1000}')
+  })
+
+  it('steps warning accent text down the scale like the orange hue', () => {
+    expect(accent('warning')).toContain('--text-color-accent-hover: var(--color-warning-1100);')
+    expect(accent('warning')).toContain('--text-color-accent-active: var(--color-warning-1200);')
+    expect(palette().warning['1100'].$value).toBe('{color.orange.1100}')
+    expect(palette().warning['1200'].$value).toBe('{color.orange.1200}')
+
+    const text = (scope: string) =>
+      [...accent(scope).matchAll(/--text-color-accent(?:-hover|-active)?: (var\([^)]+\));/g)].map(
+        ([, value]) => value
+      )
+    // Same colours as orange's accent text, at rest, hover and pressed
+    expect(text('warning').map((value) => value.replace('warning-text', 'warning-1000').replace('warning', 'orange'))).toEqual(
+      text('orange')
+    )
   })
 
   it.each(['orange', 'yellow', 'lime'])('puts the darkest grey on a %s fill', (hue) => {
     expect(accent(hue)).toContain('--text-color-on-accent: var(--color-grey-1200);')
+  })
+
+  it.each([
+    ['yellow', 500],
+    ['lime', 600],
+    ['orange', 600]
+  ])('moves the %s solid fill and its borders up to step %i, leaving the bold fill', (hue, step) => {
+    expect(accent(hue)).toContain(`--background-color-accent-solid: var(--color-${hue}-${step});`)
+    expect(accent(hue)).toContain(`--background-color-accent-solid-hover: var(--color-${hue}-${step + 100});`)
+    expect(accent(hue)).toContain(`--background-color-accent-solid-active: var(--color-${hue}-${step + 200});`)
+    expect(accent(hue)).toContain(`--border-color-accent-solid: var(--color-${hue}-${step});`)
+    expect(accent(hue)).toContain(`--background-color-accent-bold: var(--color-${hue}-1000);`)
   })
 
   it('uses the darkest step for the bold fill, with white text on every hue', () => {
@@ -134,7 +209,7 @@ describe('Accent scopes', () => {
   })
 
   it('keeps dark text on the warning bold fill', () => {
-    expect(accent('warning')).toContain('--background-color-accent-bold: var(--color-warning-dark);')
+    expect(accent('warning')).toContain('--background-color-accent-bold: var(--color-warning-1000);')
     expect(accent('warning')).toContain('--text-color-on-accent-bold: var(--color-grey-1200);')
   })
 
@@ -142,7 +217,7 @@ describe('Accent scopes', () => {
     expect(accent('pink')).toContain('--text-color-on-accent: var(--color-white);')
   })
 
-  it('reaches 4.5:1 for text on every hue\'s solid fill, bar the accepted exceptions', async () => {
+  it('reaches 4.5:1 for text on every hue\'s solid fill', async () => {
     const { getContrast } = await import('color2k')
     const { hues } = await import(path.join(process.cwd(), 'lib', 'roles.js'))
     const colors = JSON.parse(
@@ -154,10 +229,33 @@ describe('Accent scopes', () => {
         ? colors.grey['1200'].$value
         : '#fff'
 
-      expect(getContrast(ink, colors[hue]['800'].$value), hue).toBeGreaterThanOrEqual(
-        ACCEPTED_BELOW_AA[hue] ?? 4.5
-      )
+      const [, step] = accent(hue).match(/--background-color-accent-solid: var\(--color-\w+-(\d+)\)/)!
+      expect(getContrast(ink, colors[hue][step].$value), hue).toBeGreaterThanOrEqual(4.5)
     }
+  })
+
+  it('reaches 4.5:1 for every hue\'s accent text on a surface', async () => {
+    const { getContrast } = await import('color2k')
+    const { hues } = await import(path.join(process.cwd(), 'lib', 'roles.js'))
+    const colors = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), 'src', 'properties', 'colors.json'), 'utf-8')
+    ).color
+
+    for (const hue of hues) {
+      const [, step] = accent(hue).match(/--text-color-accent: var\(--color-\w+-(\d+)\)/)!
+      expect(getContrast('#fff', colors[hue][step].$value), hue).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('moves orange accent text down the scale with its hover and pressed steps', () => {
+    expect(accent('orange')).toContain('--text-color-accent: var(--color-orange-1000);')
+    expect(accent('orange')).toContain('--text-color-accent-hover: var(--color-orange-1100);')
+    expect(accent('orange')).toContain('--text-color-accent-active: var(--color-orange-1200);')
+    // Their 800 is dark enough for text, so they keep it
+    expect(accent('yellow')).toContain('--text-color-accent: var(--color-yellow-800);')
+    expect(accent('lime')).toContain('--text-color-accent: var(--color-lime-800);')
+    // Fills keep their own shift
+    expect(accent('orange')).toContain('--background-color-accent-solid: var(--color-orange-600);')
   })
 
   it('returns to the brand colour', () => {
@@ -188,6 +286,23 @@ describe('Names for consumers', () => {
     }
   })
 
+  it('lists the categorical hues in a fixed order, each with an accent scope', async () => {
+    const { categoricalHues, hues } = await import(
+      path.join(process.cwd(), 'lib', 'roles.js')
+    )
+
+    // Consumers pick by index (Avatar by initial), so reordering or removing
+    // one changes colours already shown to users
+    expect(categoricalHues).toEqual([
+      'maroon', 'red', 'magenta', 'pink', 'purple', 'lapis', 'blue',
+      'cyan', 'teal', 'green', 'lime', 'yellow', 'orange'
+    ])
+    for (const hue of categoricalHues) {
+      expect(hues).toContain(hue)
+      accent(hue)
+    }
+  })
+
   it('types them as unions', () => {
     const types = read('roles.d.ts')
 
@@ -195,6 +310,8 @@ describe('Names for consumers', () => {
     expect(types).toContain("export type ColorTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral'")
     expect(types).toContain("export type ColorAccent = 'brand' | ColorHue | ColorTone")
     expect(types).toMatch(/BorderColorRole = .*'control' \| 'control-subtle'/)
+    expect(types).toContain("export type CategoricalHue = 'maroon' | 'red' |")
+    expect(types).toContain("export declare const categoricalHues: readonly ['maroon', 'red',")
   })
 })
 
@@ -233,13 +350,13 @@ describe('Dark scheme', () => {
   })
 
   it('reads the brand from its dark primary scale', () => {
-    expect(dark).toContain('--background-color-accent-solid: var(--color-dark-primary-800);')
+    expect(dark).toContain('--background-color-accent-solid: var(--color-dark-primary-900);')
     expect(dark).toContain('--text-color-accent: var(--color-dark-primary-1100);')
   })
 
   it("points the accent roles at the hue's dark scale", () => {
     expect(darkAccent('pink')).toContain('--background-color-accent-subtle: var(--color-dark-pink-300);')
-    expect(darkAccent('pink')).toContain('--background-color-accent-solid: var(--color-dark-pink-800);')
+    expect(darkAccent('pink')).toContain('--background-color-accent-solid: var(--color-dark-pink-900);')
     expect(darkAccent('pink')).toContain('--background-color-accent-bold: var(--color-dark-pink-600);')
     expect(darkAccent('pink')).toContain('--text-color-on-accent-subtle: var(--color-dark-pink-1100);')
   })
@@ -247,7 +364,7 @@ describe('Dark scheme', () => {
   it("gives a tone its hue's dark scale, with no light status tokens", () => {
     expect(darkAccent('warning')).toContain('--text-color-accent: var(--color-dark-orange-1100);')
     expect(darkAccent('warning')).not.toContain('warning-text')
-    expect(darkAccent('danger')).toContain('--background-color-accent-solid: var(--color-dark-red-800);')
+    expect(darkAccent('danger')).toContain('--background-color-accent-solid: var(--color-dark-red-900);')
   })
 
   // Radix's grey jumps from 4:1 at step 10 to 8.5:1 at 11, so the quietest
@@ -261,20 +378,14 @@ describe('Dark scheme', () => {
     expect(dark).toContain('--border-color-overlay: var(--color-dark-grey-600);')
   })
 
-  it('gives every shadow role a utility class that reads its variable', () => {
-    const light = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src', 'roles', 'shadows.json'), 'utf-8'))
-    for (const name of Object.keys(light)) {
-      expect(css).toContain(`@utility shadow-${name} {\n  box-shadow: var(--shadow-${name});\n}`)
-    }
-  })
-
   it('deepens every shadow role in dark', () => {
     const light = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src', 'roles', 'shadows.json'), 'utf-8'))
     const darkShadows = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src', 'roles', 'shadows-dark.json'), 'utf-8'))
 
     expect(Object.keys(darkShadows)).toEqual(Object.keys(light))
     for (const [name, value] of Object.entries(darkShadows)) {
-      expect(dark).toContain(`--shadow-${name}: ${value};`)
+      expect(dark).toContain(`--elevation-${name}: ${value};`)
+      expect(dark).toContain(`--shadow-${name}: var(--elevation-${name});`)
     }
   })
 
