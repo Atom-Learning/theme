@@ -1,6 +1,6 @@
-// Dark scales: Radix's dark lightness and chroma curve, with each hue's own
-// colour (its light step 800) on step 9. Run `node src/dark-scales.ts --write`
-// to regenerate the JSON the build reads.
+// Dark scales: Radix's dark lightness and chroma curve in each hue's own hue,
+// taken from its light step 800. Run `node src/dark-scales.ts --write` to
+// regenerate the JSON the build reads.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseToRgba } from 'color2k'
@@ -74,7 +74,11 @@ const fromOklch = ([L, C, H]: Lch) => {
  * A dark scale with the reference's lightness on every step, and the colour's
  * hue and chroma, shaped by the reference's chroma curve
  */
-export const generateScale = (color: string, reference: string[]) => {
+export const generateScale = (
+  color: string,
+  reference: string[],
+  { bright = false } = {}
+) => {
   const ref = reference.map(toOklch)
   const [, cC, cH] = toOklch(color)
   // A grey colour stays neutral whatever the reference's tint
@@ -87,12 +91,26 @@ export const generateScale = (color: string, reference: string[]) => {
     lightness[8] = from + (to - from) / 3
     lightness[9] = from + ((to - from) * 2) / 3
   }
-  // Step 9 is solid's hover in dark; Radix's jump from 8 makes hover glare, so
-  // its lightness and chroma sit a third of the way from 8 to 10
-  lightness[8] = lightness[7] + (lightness[9] - lightness[7]) / 3
-  const chroma = ref.map(([, C]) => C)
-  chroma[8] = chroma[7] + (chroma[9] - chroma[7]) / 3
-  return chroma.map((C, i) => fromOklch([lightness[i], C * scale, cH]))
+  const steps = ref.map(([, C], i) => fromOklch([lightness[i], C * scale, cH]))
+  // Step 9 is the solid fill. Radix's is too light for white text on most
+  // hues, so it takes the colour's own chroma at the lightest step white
+  // still reads on. Bright hues keep Radix's and take dark text instead
+  if (!bright) steps[8] = solidForWhite(Math.max(ref[8][1] * scale, cC), cH, lightness[8])
+  return steps
+}
+
+const WHITE_TEXT = 4.5
+
+const solidForWhite = (chroma: number, hue: number, maxLightness: number) => {
+  const at = (L: number) => fromOklch([L, chroma, hue])
+  if (contrast('#fff', at(maxLightness)) >= WHITE_TEXT) return at(maxLightness)
+  let [lo, hi] = [0, maxLightness]
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2
+    if (contrast('#fff', at(mid)) >= WHITE_TEXT) lo = mid
+    else hi = mid
+  }
+  return at(lo)
 }
 
 const luminance = (color: string) => {
@@ -170,6 +188,12 @@ const resolve = (colors: Colors, value: string): string => {
   return match ? resolve(colors, colors[match[1]][match[2]].$value) : value
 }
 
+// Hues whose light solid fill takes dark text; in dark they do too
+const brightHues = (root: string): string[] =>
+  Object.keys(
+    JSON.parse(readFileSync(join(root, 'src', 'roles', 'accents.json'), 'utf-8')).brightFills ?? {}
+  )
+
 export const darkScales = (root = process.cwd()) => {
   const { color: colors }: { color: Colors } = JSON.parse(
     readFileSync(join(root, 'src', 'properties', 'colors.json'), 'utf-8')
@@ -177,7 +201,9 @@ export const darkScales = (root = process.cwd()) => {
   return Object.fromEntries(
     Object.entries(REFERENCES).map(([hue, reference]) => [
       hue,
-      generateScale(resolve(colors, colors[hue]['800'].$value), RADIX_DARK[reference])
+      generateScale(resolve(colors, colors[hue]['800'].$value), RADIX_DARK[reference], {
+        bright: brightHues(root).includes(hue)
+      })
     ])
   )
 }

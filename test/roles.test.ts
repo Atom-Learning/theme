@@ -350,13 +350,13 @@ describe('Dark scheme', () => {
   })
 
   it('reads the brand from its dark primary scale', () => {
-    expect(dark).toContain('--background-color-accent-solid: var(--color-dark-primary-800);')
+    expect(dark).toContain('--background-color-accent-solid: var(--color-dark-primary-900);')
     expect(dark).toContain('--text-color-accent: var(--color-dark-primary-1100);')
   })
 
   it("points the accent roles at the hue's dark scale", () => {
     expect(darkAccent('pink')).toContain('--background-color-accent-subtle: var(--color-dark-pink-300);')
-    expect(darkAccent('pink')).toContain('--background-color-accent-solid: var(--color-dark-pink-800);')
+    expect(darkAccent('pink')).toContain('--background-color-accent-solid: var(--color-dark-pink-900);')
     expect(darkAccent('pink')).toContain('--background-color-accent-bold: var(--color-dark-pink-600);')
     expect(darkAccent('pink')).toContain('--text-color-on-accent-subtle: var(--color-dark-pink-1100);')
   })
@@ -364,7 +364,7 @@ describe('Dark scheme', () => {
   it("gives a tone its hue's dark scale, with no light status tokens", () => {
     expect(darkAccent('warning')).toContain('--text-color-accent: var(--color-dark-orange-1100);')
     expect(darkAccent('warning')).not.toContain('warning-text')
-    expect(darkAccent('danger')).toContain('--background-color-accent-solid: var(--color-dark-red-800);')
+    expect(darkAccent('danger')).toContain('--background-color-accent-solid: var(--color-dark-red-900);')
   })
 
   // Radix's grey jumps from 4:1 at step 10 to 8.5:1 at 11, so the quietest

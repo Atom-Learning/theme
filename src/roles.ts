@@ -27,7 +27,7 @@ const ACCENT_TEXT = /^text\.accent(-hover|-active)?$/
 // Dark fills sit at fixed dark steps; bright hues need no shift as text is
 // picked by contrast
 const DARK_ON_FILL: Record<string, string> = {
-  'on-accent': '800',
+  'on-accent': '900',
   'on-accent-bold': '600'
 }
 const DARK_INK = '{color.grey.1200}'

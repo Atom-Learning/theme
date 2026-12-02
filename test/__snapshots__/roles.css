@@ -699,8 +699,8 @@
     --background-color-inset: var(--color-dark-grey-100);
     --background-color-input: var(--color-dark-grey-300);
     --background-color-neutral: var(--color-dark-grey-400);
-    --background-color-neutral-solid: var(--color-dark-grey-800);
-    --background-color-neutral-solid-hover: var(--color-dark-grey-900);
+    --background-color-neutral-solid: var(--color-dark-grey-900);
+    --background-color-neutral-solid-hover: var(--color-dark-grey-1000);
     --background-color-disabled: var(--color-dark-grey-300);
     --background-color-inverse: var(--color-dark-grey-1200);
     --background-color-scrim: var(--color-alpha-600);
@@ -710,29 +710,29 @@
     --background-color-accent-muted: var(--color-dark-primary-400);
     --background-color-accent-muted-hover: var(--color-dark-primary-500);
     --background-color-accent-muted-active: var(--color-dark-primary-600);
-    --background-color-accent-solid: var(--color-dark-primary-800);
-    --background-color-accent-solid-hover: var(--color-dark-primary-900);
-    --background-color-accent-solid-active: var(--color-dark-primary-700);
+    --background-color-accent-solid: var(--color-dark-primary-900);
+    --background-color-accent-solid-hover: var(--color-dark-primary-1000);
+    --background-color-accent-solid-active: var(--color-dark-primary-800);
     --background-color-accent-bold: var(--color-dark-primary-600);
     --background-color-success-subtle: var(--color-dark-green-300);
-    --background-color-success-solid: var(--color-dark-green-800);
-    --background-color-success-solid-hover: var(--color-dark-green-900);
-    --background-color-success-solid-active: var(--color-dark-green-700);
+    --background-color-success-solid: var(--color-dark-green-900);
+    --background-color-success-solid-hover: var(--color-dark-green-1000);
+    --background-color-success-solid-active: var(--color-dark-green-800);
     --background-color-success-bold: var(--color-dark-green-600);
     --background-color-warning-subtle: var(--color-dark-orange-300);
-    --background-color-warning-solid: var(--color-dark-orange-800);
-    --background-color-warning-solid-hover: var(--color-dark-orange-900);
-    --background-color-warning-solid-active: var(--color-dark-orange-700);
+    --background-color-warning-solid: var(--color-dark-orange-900);
+    --background-color-warning-solid-hover: var(--color-dark-orange-1000);
+    --background-color-warning-solid-active: var(--color-dark-orange-800);
     --background-color-warning-bold: var(--color-dark-orange-600);
     --background-color-danger-subtle: var(--color-dark-red-300);
-    --background-color-danger-solid: var(--color-dark-red-800);
-    --background-color-danger-solid-hover: var(--color-dark-red-900);
-    --background-color-danger-solid-active: var(--color-dark-red-700);
+    --background-color-danger-solid: var(--color-dark-red-900);
+    --background-color-danger-solid-hover: var(--color-dark-red-1000);
+    --background-color-danger-solid-active: var(--color-dark-red-800);
     --background-color-danger-bold: var(--color-dark-red-600);
     --background-color-info-subtle: var(--color-dark-blue-300);
-    --background-color-info-solid: var(--color-dark-blue-800);
-    --background-color-info-solid-hover: var(--color-dark-blue-900);
-    --background-color-info-solid-active: var(--color-dark-blue-700);
+    --background-color-info-solid: var(--color-dark-blue-900);
+    --background-color-info-solid-hover: var(--color-dark-blue-1000);
+    --background-color-info-solid-active: var(--color-dark-blue-800);
     --background-color-info-bold: var(--color-dark-blue-600);
     --text-color-default: var(--color-dark-grey-1200);
     --text-color-subtle: var(--color-dark-grey-1100);
@@ -772,9 +772,9 @@
     --border-color-disabled: var(--color-dark-grey-700);
     --border-color-surface: var(--color-dark-grey-200);
     --border-color-accent: var(--color-dark-primary-700);
-    --border-color-accent-solid: var(--color-dark-primary-800);
-    --border-color-accent-solid-hover: var(--color-dark-primary-900);
-    --border-color-accent-solid-active: var(--color-dark-primary-700);
+    --border-color-accent-solid: var(--color-dark-primary-900);
+    --border-color-accent-solid-hover: var(--color-dark-primary-1000);
+    --border-color-accent-solid-active: var(--color-dark-primary-800);
     --border-color-focus: var(--color-dark-blue-900);
     --border-color-success: var(--color-dark-green-900);
     --border-color-warning: var(--color-dark-orange-900);
@@ -812,9 +812,9 @@
     --background-color-accent-muted: var(--color-dark-primary-400);
     --background-color-accent-muted-hover: var(--color-dark-primary-500);
     --background-color-accent-muted-active: var(--color-dark-primary-600);
-    --background-color-accent-solid: var(--color-dark-primary-800);
-    --background-color-accent-solid-hover: var(--color-dark-primary-900);
-    --background-color-accent-solid-active: var(--color-dark-primary-700);
+    --background-color-accent-solid: var(--color-dark-primary-900);
+    --background-color-accent-solid-hover: var(--color-dark-primary-1000);
+    --background-color-accent-solid-active: var(--color-dark-primary-800);
     --background-color-accent-bold: var(--color-dark-primary-600);
     --text-color-accent: var(--color-dark-primary-1100);
     --text-color-accent-hover: var(--color-dark-primary-1200);
@@ -823,9 +823,9 @@
     --text-color-on-accent-subtle: var(--color-dark-primary-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-primary-700);
-    --border-color-accent-solid: var(--color-dark-primary-800);
-    --border-color-accent-solid-hover: var(--color-dark-primary-900);
-    --border-color-accent-solid-active: var(--color-dark-primary-700);
+    --border-color-accent-solid: var(--color-dark-primary-900);
+    --border-color-accent-solid-hover: var(--color-dark-primary-1000);
+    --border-color-accent-solid-active: var(--color-dark-primary-800);
     --outline-color-accent: var(--color-dark-primary-800);
   }
 
@@ -837,9 +837,9 @@
     --background-color-accent-muted: var(--color-dark-grey-400);
     --background-color-accent-muted-hover: var(--color-dark-grey-500);
     --background-color-accent-muted-active: var(--color-dark-grey-600);
-    --background-color-accent-solid: var(--color-dark-grey-800);
-    --background-color-accent-solid-hover: var(--color-dark-grey-900);
-    --background-color-accent-solid-active: var(--color-dark-grey-700);
+    --background-color-accent-solid: var(--color-dark-grey-900);
+    --background-color-accent-solid-hover: var(--color-dark-grey-1000);
+    --background-color-accent-solid-active: var(--color-dark-grey-800);
     --background-color-accent-bold: var(--color-dark-grey-600);
     --text-color-accent: var(--color-dark-grey-1100);
     --text-color-accent-hover: var(--color-dark-grey-1200);
@@ -848,9 +848,9 @@
     --text-color-on-accent-subtle: var(--color-dark-grey-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-grey-700);
-    --border-color-accent-solid: var(--color-dark-grey-800);
-    --border-color-accent-solid-hover: var(--color-dark-grey-900);
-    --border-color-accent-solid-active: var(--color-dark-grey-700);
+    --border-color-accent-solid: var(--color-dark-grey-900);
+    --border-color-accent-solid-hover: var(--color-dark-grey-1000);
+    --border-color-accent-solid-active: var(--color-dark-grey-800);
     --outline-color-accent: var(--color-dark-grey-800);
   }
 
@@ -862,9 +862,9 @@
     --background-color-accent-muted: var(--color-dark-blue-400);
     --background-color-accent-muted-hover: var(--color-dark-blue-500);
     --background-color-accent-muted-active: var(--color-dark-blue-600);
-    --background-color-accent-solid: var(--color-dark-blue-800);
-    --background-color-accent-solid-hover: var(--color-dark-blue-900);
-    --background-color-accent-solid-active: var(--color-dark-blue-700);
+    --background-color-accent-solid: var(--color-dark-blue-900);
+    --background-color-accent-solid-hover: var(--color-dark-blue-1000);
+    --background-color-accent-solid-active: var(--color-dark-blue-800);
     --background-color-accent-bold: var(--color-dark-blue-600);
     --text-color-accent: var(--color-dark-blue-1100);
     --text-color-accent-hover: var(--color-dark-blue-1200);
@@ -873,9 +873,9 @@
     --text-color-on-accent-subtle: var(--color-dark-blue-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-blue-700);
-    --border-color-accent-solid: var(--color-dark-blue-800);
-    --border-color-accent-solid-hover: var(--color-dark-blue-900);
-    --border-color-accent-solid-active: var(--color-dark-blue-700);
+    --border-color-accent-solid: var(--color-dark-blue-900);
+    --border-color-accent-solid-hover: var(--color-dark-blue-1000);
+    --border-color-accent-solid-active: var(--color-dark-blue-800);
     --outline-color-accent: var(--color-dark-blue-800);
   }
 
@@ -887,9 +887,9 @@
     --background-color-accent-muted: var(--color-dark-pink-400);
     --background-color-accent-muted-hover: var(--color-dark-pink-500);
     --background-color-accent-muted-active: var(--color-dark-pink-600);
-    --background-color-accent-solid: var(--color-dark-pink-800);
-    --background-color-accent-solid-hover: var(--color-dark-pink-900);
-    --background-color-accent-solid-active: var(--color-dark-pink-700);
+    --background-color-accent-solid: var(--color-dark-pink-900);
+    --background-color-accent-solid-hover: var(--color-dark-pink-1000);
+    --background-color-accent-solid-active: var(--color-dark-pink-800);
     --background-color-accent-bold: var(--color-dark-pink-600);
     --text-color-accent: var(--color-dark-pink-1100);
     --text-color-accent-hover: var(--color-dark-pink-1200);
@@ -898,9 +898,9 @@
     --text-color-on-accent-subtle: var(--color-dark-pink-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-pink-700);
-    --border-color-accent-solid: var(--color-dark-pink-800);
-    --border-color-accent-solid-hover: var(--color-dark-pink-900);
-    --border-color-accent-solid-active: var(--color-dark-pink-700);
+    --border-color-accent-solid: var(--color-dark-pink-900);
+    --border-color-accent-solid-hover: var(--color-dark-pink-1000);
+    --border-color-accent-solid-active: var(--color-dark-pink-800);
     --outline-color-accent: var(--color-dark-pink-800);
   }
 
@@ -912,9 +912,9 @@
     --background-color-accent-muted: var(--color-dark-marsh-400);
     --background-color-accent-muted-hover: var(--color-dark-marsh-500);
     --background-color-accent-muted-active: var(--color-dark-marsh-600);
-    --background-color-accent-solid: var(--color-dark-marsh-800);
-    --background-color-accent-solid-hover: var(--color-dark-marsh-900);
-    --background-color-accent-solid-active: var(--color-dark-marsh-700);
+    --background-color-accent-solid: var(--color-dark-marsh-900);
+    --background-color-accent-solid-hover: var(--color-dark-marsh-1000);
+    --background-color-accent-solid-active: var(--color-dark-marsh-800);
     --background-color-accent-bold: var(--color-dark-marsh-600);
     --text-color-accent: var(--color-dark-marsh-1100);
     --text-color-accent-hover: var(--color-dark-marsh-1200);
@@ -923,9 +923,9 @@
     --text-color-on-accent-subtle: var(--color-dark-marsh-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-marsh-700);
-    --border-color-accent-solid: var(--color-dark-marsh-800);
-    --border-color-accent-solid-hover: var(--color-dark-marsh-900);
-    --border-color-accent-solid-active: var(--color-dark-marsh-700);
+    --border-color-accent-solid: var(--color-dark-marsh-900);
+    --border-color-accent-solid-hover: var(--color-dark-marsh-1000);
+    --border-color-accent-solid-active: var(--color-dark-marsh-800);
     --outline-color-accent: var(--color-dark-marsh-800);
   }
 
@@ -937,9 +937,9 @@
     --background-color-accent-muted: var(--color-dark-green-400);
     --background-color-accent-muted-hover: var(--color-dark-green-500);
     --background-color-accent-muted-active: var(--color-dark-green-600);
-    --background-color-accent-solid: var(--color-dark-green-800);
-    --background-color-accent-solid-hover: var(--color-dark-green-900);
-    --background-color-accent-solid-active: var(--color-dark-green-700);
+    --background-color-accent-solid: var(--color-dark-green-900);
+    --background-color-accent-solid-hover: var(--color-dark-green-1000);
+    --background-color-accent-solid-active: var(--color-dark-green-800);
     --background-color-accent-bold: var(--color-dark-green-600);
     --text-color-accent: var(--color-dark-green-1100);
     --text-color-accent-hover: var(--color-dark-green-1200);
@@ -948,9 +948,9 @@
     --text-color-on-accent-subtle: var(--color-dark-green-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-green-700);
-    --border-color-accent-solid: var(--color-dark-green-800);
-    --border-color-accent-solid-hover: var(--color-dark-green-900);
-    --border-color-accent-solid-active: var(--color-dark-green-700);
+    --border-color-accent-solid: var(--color-dark-green-900);
+    --border-color-accent-solid-hover: var(--color-dark-green-1000);
+    --border-color-accent-solid-active: var(--color-dark-green-800);
     --outline-color-accent: var(--color-dark-green-800);
   }
 
@@ -962,9 +962,9 @@
     --background-color-accent-muted: var(--color-dark-red-400);
     --background-color-accent-muted-hover: var(--color-dark-red-500);
     --background-color-accent-muted-active: var(--color-dark-red-600);
-    --background-color-accent-solid: var(--color-dark-red-800);
-    --background-color-accent-solid-hover: var(--color-dark-red-900);
-    --background-color-accent-solid-active: var(--color-dark-red-700);
+    --background-color-accent-solid: var(--color-dark-red-900);
+    --background-color-accent-solid-hover: var(--color-dark-red-1000);
+    --background-color-accent-solid-active: var(--color-dark-red-800);
     --background-color-accent-bold: var(--color-dark-red-600);
     --text-color-accent: var(--color-dark-red-1100);
     --text-color-accent-hover: var(--color-dark-red-1200);
@@ -973,9 +973,9 @@
     --text-color-on-accent-subtle: var(--color-dark-red-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-red-700);
-    --border-color-accent-solid: var(--color-dark-red-800);
-    --border-color-accent-solid-hover: var(--color-dark-red-900);
-    --border-color-accent-solid-active: var(--color-dark-red-700);
+    --border-color-accent-solid: var(--color-dark-red-900);
+    --border-color-accent-solid-hover: var(--color-dark-red-1000);
+    --border-color-accent-solid-active: var(--color-dark-red-800);
     --outline-color-accent: var(--color-dark-red-800);
   }
 
@@ -987,20 +987,20 @@
     --background-color-accent-muted: var(--color-dark-orange-400);
     --background-color-accent-muted-hover: var(--color-dark-orange-500);
     --background-color-accent-muted-active: var(--color-dark-orange-600);
-    --background-color-accent-solid: var(--color-dark-orange-800);
-    --background-color-accent-solid-hover: var(--color-dark-orange-900);
-    --background-color-accent-solid-active: var(--color-dark-orange-700);
+    --background-color-accent-solid: var(--color-dark-orange-900);
+    --background-color-accent-solid-hover: var(--color-dark-orange-1000);
+    --background-color-accent-solid-active: var(--color-dark-orange-800);
     --background-color-accent-bold: var(--color-dark-orange-600);
     --text-color-accent: var(--color-dark-orange-1100);
     --text-color-accent-hover: var(--color-dark-orange-1200);
     --text-color-accent-active: var(--color-dark-orange-1200);
-    --text-color-on-accent: var(--color-white);
+    --text-color-on-accent: var(--color-grey-1200);
     --text-color-on-accent-subtle: var(--color-dark-orange-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-orange-700);
-    --border-color-accent-solid: var(--color-dark-orange-800);
-    --border-color-accent-solid-hover: var(--color-dark-orange-900);
-    --border-color-accent-solid-active: var(--color-dark-orange-700);
+    --border-color-accent-solid: var(--color-dark-orange-900);
+    --border-color-accent-solid-hover: var(--color-dark-orange-1000);
+    --border-color-accent-solid-active: var(--color-dark-orange-800);
     --outline-color-accent: var(--color-dark-orange-800);
   }
 
@@ -1012,9 +1012,9 @@
     --background-color-accent-muted: var(--color-dark-purple-400);
     --background-color-accent-muted-hover: var(--color-dark-purple-500);
     --background-color-accent-muted-active: var(--color-dark-purple-600);
-    --background-color-accent-solid: var(--color-dark-purple-800);
-    --background-color-accent-solid-hover: var(--color-dark-purple-900);
-    --background-color-accent-solid-active: var(--color-dark-purple-700);
+    --background-color-accent-solid: var(--color-dark-purple-900);
+    --background-color-accent-solid-hover: var(--color-dark-purple-1000);
+    --background-color-accent-solid-active: var(--color-dark-purple-800);
     --background-color-accent-bold: var(--color-dark-purple-600);
     --text-color-accent: var(--color-dark-purple-1100);
     --text-color-accent-hover: var(--color-dark-purple-1200);
@@ -1023,9 +1023,9 @@
     --text-color-on-accent-subtle: var(--color-dark-purple-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-purple-700);
-    --border-color-accent-solid: var(--color-dark-purple-800);
-    --border-color-accent-solid-hover: var(--color-dark-purple-900);
-    --border-color-accent-solid-active: var(--color-dark-purple-700);
+    --border-color-accent-solid: var(--color-dark-purple-900);
+    --border-color-accent-solid-hover: var(--color-dark-purple-1000);
+    --border-color-accent-solid-active: var(--color-dark-purple-800);
     --outline-color-accent: var(--color-dark-purple-800);
   }
 
@@ -1037,9 +1037,9 @@
     --background-color-accent-muted: var(--color-dark-cyan-400);
     --background-color-accent-muted-hover: var(--color-dark-cyan-500);
     --background-color-accent-muted-active: var(--color-dark-cyan-600);
-    --background-color-accent-solid: var(--color-dark-cyan-800);
-    --background-color-accent-solid-hover: var(--color-dark-cyan-900);
-    --background-color-accent-solid-active: var(--color-dark-cyan-700);
+    --background-color-accent-solid: var(--color-dark-cyan-900);
+    --background-color-accent-solid-hover: var(--color-dark-cyan-1000);
+    --background-color-accent-solid-active: var(--color-dark-cyan-800);
     --background-color-accent-bold: var(--color-dark-cyan-600);
     --text-color-accent: var(--color-dark-cyan-1100);
     --text-color-accent-hover: var(--color-dark-cyan-1200);
@@ -1048,9 +1048,9 @@
     --text-color-on-accent-subtle: var(--color-dark-cyan-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-cyan-700);
-    --border-color-accent-solid: var(--color-dark-cyan-800);
-    --border-color-accent-solid-hover: var(--color-dark-cyan-900);
-    --border-color-accent-solid-active: var(--color-dark-cyan-700);
+    --border-color-accent-solid: var(--color-dark-cyan-900);
+    --border-color-accent-solid-hover: var(--color-dark-cyan-1000);
+    --border-color-accent-solid-active: var(--color-dark-cyan-800);
     --outline-color-accent: var(--color-dark-cyan-800);
   }
 
@@ -1062,9 +1062,9 @@
     --background-color-accent-muted: var(--color-dark-teal-400);
     --background-color-accent-muted-hover: var(--color-dark-teal-500);
     --background-color-accent-muted-active: var(--color-dark-teal-600);
-    --background-color-accent-solid: var(--color-dark-teal-800);
-    --background-color-accent-solid-hover: var(--color-dark-teal-900);
-    --background-color-accent-solid-active: var(--color-dark-teal-700);
+    --background-color-accent-solid: var(--color-dark-teal-900);
+    --background-color-accent-solid-hover: var(--color-dark-teal-1000);
+    --background-color-accent-solid-active: var(--color-dark-teal-800);
     --background-color-accent-bold: var(--color-dark-teal-600);
     --text-color-accent: var(--color-dark-teal-1100);
     --text-color-accent-hover: var(--color-dark-teal-1200);
@@ -1073,9 +1073,9 @@
     --text-color-on-accent-subtle: var(--color-dark-teal-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-teal-700);
-    --border-color-accent-solid: var(--color-dark-teal-800);
-    --border-color-accent-solid-hover: var(--color-dark-teal-900);
-    --border-color-accent-solid-active: var(--color-dark-teal-700);
+    --border-color-accent-solid: var(--color-dark-teal-900);
+    --border-color-accent-solid-hover: var(--color-dark-teal-1000);
+    --border-color-accent-solid-active: var(--color-dark-teal-800);
     --outline-color-accent: var(--color-dark-teal-800);
   }
 
@@ -1087,9 +1087,9 @@
     --background-color-accent-muted: var(--color-dark-magenta-400);
     --background-color-accent-muted-hover: var(--color-dark-magenta-500);
     --background-color-accent-muted-active: var(--color-dark-magenta-600);
-    --background-color-accent-solid: var(--color-dark-magenta-800);
-    --background-color-accent-solid-hover: var(--color-dark-magenta-900);
-    --background-color-accent-solid-active: var(--color-dark-magenta-700);
+    --background-color-accent-solid: var(--color-dark-magenta-900);
+    --background-color-accent-solid-hover: var(--color-dark-magenta-1000);
+    --background-color-accent-solid-active: var(--color-dark-magenta-800);
     --background-color-accent-bold: var(--color-dark-magenta-600);
     --text-color-accent: var(--color-dark-magenta-1100);
     --text-color-accent-hover: var(--color-dark-magenta-1200);
@@ -1098,9 +1098,9 @@
     --text-color-on-accent-subtle: var(--color-dark-magenta-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-magenta-700);
-    --border-color-accent-solid: var(--color-dark-magenta-800);
-    --border-color-accent-solid-hover: var(--color-dark-magenta-900);
-    --border-color-accent-solid-active: var(--color-dark-magenta-700);
+    --border-color-accent-solid: var(--color-dark-magenta-900);
+    --border-color-accent-solid-hover: var(--color-dark-magenta-1000);
+    --border-color-accent-solid-active: var(--color-dark-magenta-800);
     --outline-color-accent: var(--color-dark-magenta-800);
   }
 
@@ -1112,20 +1112,20 @@
     --background-color-accent-muted: var(--color-dark-lime-400);
     --background-color-accent-muted-hover: var(--color-dark-lime-500);
     --background-color-accent-muted-active: var(--color-dark-lime-600);
-    --background-color-accent-solid: var(--color-dark-lime-800);
-    --background-color-accent-solid-hover: var(--color-dark-lime-900);
-    --background-color-accent-solid-active: var(--color-dark-lime-700);
+    --background-color-accent-solid: var(--color-dark-lime-900);
+    --background-color-accent-solid-hover: var(--color-dark-lime-1000);
+    --background-color-accent-solid-active: var(--color-dark-lime-800);
     --background-color-accent-bold: var(--color-dark-lime-600);
     --text-color-accent: var(--color-dark-lime-1100);
     --text-color-accent-hover: var(--color-dark-lime-1200);
     --text-color-accent-active: var(--color-dark-lime-1200);
-    --text-color-on-accent: var(--color-white);
+    --text-color-on-accent: var(--color-grey-1200);
     --text-color-on-accent-subtle: var(--color-dark-lime-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-lime-700);
-    --border-color-accent-solid: var(--color-dark-lime-800);
-    --border-color-accent-solid-hover: var(--color-dark-lime-900);
-    --border-color-accent-solid-active: var(--color-dark-lime-700);
+    --border-color-accent-solid: var(--color-dark-lime-900);
+    --border-color-accent-solid-hover: var(--color-dark-lime-1000);
+    --border-color-accent-solid-active: var(--color-dark-lime-800);
     --outline-color-accent: var(--color-dark-lime-800);
   }
 
@@ -1137,9 +1137,9 @@
     --background-color-accent-muted: var(--color-dark-lapis-400);
     --background-color-accent-muted-hover: var(--color-dark-lapis-500);
     --background-color-accent-muted-active: var(--color-dark-lapis-600);
-    --background-color-accent-solid: var(--color-dark-lapis-800);
-    --background-color-accent-solid-hover: var(--color-dark-lapis-900);
-    --background-color-accent-solid-active: var(--color-dark-lapis-700);
+    --background-color-accent-solid: var(--color-dark-lapis-900);
+    --background-color-accent-solid-hover: var(--color-dark-lapis-1000);
+    --background-color-accent-solid-active: var(--color-dark-lapis-800);
     --background-color-accent-bold: var(--color-dark-lapis-600);
     --text-color-accent: var(--color-dark-lapis-1100);
     --text-color-accent-hover: var(--color-dark-lapis-1200);
@@ -1148,9 +1148,9 @@
     --text-color-on-accent-subtle: var(--color-dark-lapis-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-lapis-700);
-    --border-color-accent-solid: var(--color-dark-lapis-800);
-    --border-color-accent-solid-hover: var(--color-dark-lapis-900);
-    --border-color-accent-solid-active: var(--color-dark-lapis-700);
+    --border-color-accent-solid: var(--color-dark-lapis-900);
+    --border-color-accent-solid-hover: var(--color-dark-lapis-1000);
+    --border-color-accent-solid-active: var(--color-dark-lapis-800);
     --outline-color-accent: var(--color-dark-lapis-800);
   }
 
@@ -1162,9 +1162,9 @@
     --background-color-accent-muted: var(--color-dark-maroon-400);
     --background-color-accent-muted-hover: var(--color-dark-maroon-500);
     --background-color-accent-muted-active: var(--color-dark-maroon-600);
-    --background-color-accent-solid: var(--color-dark-maroon-800);
-    --background-color-accent-solid-hover: var(--color-dark-maroon-900);
-    --background-color-accent-solid-active: var(--color-dark-maroon-700);
+    --background-color-accent-solid: var(--color-dark-maroon-900);
+    --background-color-accent-solid-hover: var(--color-dark-maroon-1000);
+    --background-color-accent-solid-active: var(--color-dark-maroon-800);
     --background-color-accent-bold: var(--color-dark-maroon-600);
     --text-color-accent: var(--color-dark-maroon-1100);
     --text-color-accent-hover: var(--color-dark-maroon-1200);
@@ -1173,9 +1173,9 @@
     --text-color-on-accent-subtle: var(--color-dark-maroon-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-maroon-700);
-    --border-color-accent-solid: var(--color-dark-maroon-800);
-    --border-color-accent-solid-hover: var(--color-dark-maroon-900);
-    --border-color-accent-solid-active: var(--color-dark-maroon-700);
+    --border-color-accent-solid: var(--color-dark-maroon-900);
+    --border-color-accent-solid-hover: var(--color-dark-maroon-1000);
+    --border-color-accent-solid-active: var(--color-dark-maroon-800);
     --outline-color-accent: var(--color-dark-maroon-800);
   }
 
@@ -1187,9 +1187,9 @@
     --background-color-accent-muted: var(--color-dark-emerald-400);
     --background-color-accent-muted-hover: var(--color-dark-emerald-500);
     --background-color-accent-muted-active: var(--color-dark-emerald-600);
-    --background-color-accent-solid: var(--color-dark-emerald-800);
-    --background-color-accent-solid-hover: var(--color-dark-emerald-900);
-    --background-color-accent-solid-active: var(--color-dark-emerald-700);
+    --background-color-accent-solid: var(--color-dark-emerald-900);
+    --background-color-accent-solid-hover: var(--color-dark-emerald-1000);
+    --background-color-accent-solid-active: var(--color-dark-emerald-800);
     --background-color-accent-bold: var(--color-dark-emerald-600);
     --text-color-accent: var(--color-dark-emerald-1100);
     --text-color-accent-hover: var(--color-dark-emerald-1200);
@@ -1198,9 +1198,9 @@
     --text-color-on-accent-subtle: var(--color-dark-emerald-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-emerald-700);
-    --border-color-accent-solid: var(--color-dark-emerald-800);
-    --border-color-accent-solid-hover: var(--color-dark-emerald-900);
-    --border-color-accent-solid-active: var(--color-dark-emerald-700);
+    --border-color-accent-solid: var(--color-dark-emerald-900);
+    --border-color-accent-solid-hover: var(--color-dark-emerald-1000);
+    --border-color-accent-solid-active: var(--color-dark-emerald-800);
     --outline-color-accent: var(--color-dark-emerald-800);
   }
 
@@ -1212,20 +1212,20 @@
     --background-color-accent-muted: var(--color-dark-yellow-400);
     --background-color-accent-muted-hover: var(--color-dark-yellow-500);
     --background-color-accent-muted-active: var(--color-dark-yellow-600);
-    --background-color-accent-solid: var(--color-dark-yellow-800);
-    --background-color-accent-solid-hover: var(--color-dark-yellow-900);
-    --background-color-accent-solid-active: var(--color-dark-yellow-700);
+    --background-color-accent-solid: var(--color-dark-yellow-900);
+    --background-color-accent-solid-hover: var(--color-dark-yellow-1000);
+    --background-color-accent-solid-active: var(--color-dark-yellow-800);
     --background-color-accent-bold: var(--color-dark-yellow-600);
     --text-color-accent: var(--color-dark-yellow-1100);
     --text-color-accent-hover: var(--color-dark-yellow-1200);
     --text-color-accent-active: var(--color-dark-yellow-1200);
-    --text-color-on-accent: var(--color-white);
+    --text-color-on-accent: var(--color-grey-1200);
     --text-color-on-accent-subtle: var(--color-dark-yellow-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-yellow-700);
-    --border-color-accent-solid: var(--color-dark-yellow-800);
-    --border-color-accent-solid-hover: var(--color-dark-yellow-900);
-    --border-color-accent-solid-active: var(--color-dark-yellow-700);
+    --border-color-accent-solid: var(--color-dark-yellow-900);
+    --border-color-accent-solid-hover: var(--color-dark-yellow-1000);
+    --border-color-accent-solid-active: var(--color-dark-yellow-800);
     --outline-color-accent: var(--color-dark-yellow-800);
   }
 
@@ -1237,9 +1237,9 @@
     --background-color-accent-muted: var(--color-dark-green-400);
     --background-color-accent-muted-hover: var(--color-dark-green-500);
     --background-color-accent-muted-active: var(--color-dark-green-600);
-    --background-color-accent-solid: var(--color-dark-green-800);
-    --background-color-accent-solid-hover: var(--color-dark-green-900);
-    --background-color-accent-solid-active: var(--color-dark-green-700);
+    --background-color-accent-solid: var(--color-dark-green-900);
+    --background-color-accent-solid-hover: var(--color-dark-green-1000);
+    --background-color-accent-solid-active: var(--color-dark-green-800);
     --background-color-accent-bold: var(--color-dark-green-600);
     --text-color-accent: var(--color-dark-green-1100);
     --text-color-accent-hover: var(--color-dark-green-1200);
@@ -1248,9 +1248,9 @@
     --text-color-on-accent-subtle: var(--color-dark-green-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-green-700);
-    --border-color-accent-solid: var(--color-dark-green-800);
-    --border-color-accent-solid-hover: var(--color-dark-green-900);
-    --border-color-accent-solid-active: var(--color-dark-green-700);
+    --border-color-accent-solid: var(--color-dark-green-900);
+    --border-color-accent-solid-hover: var(--color-dark-green-1000);
+    --border-color-accent-solid-active: var(--color-dark-green-800);
     --outline-color-accent: var(--color-dark-green-800);
   }
 
@@ -1262,20 +1262,20 @@
     --background-color-accent-muted: var(--color-dark-orange-400);
     --background-color-accent-muted-hover: var(--color-dark-orange-500);
     --background-color-accent-muted-active: var(--color-dark-orange-600);
-    --background-color-accent-solid: var(--color-dark-orange-800);
-    --background-color-accent-solid-hover: var(--color-dark-orange-900);
-    --background-color-accent-solid-active: var(--color-dark-orange-700);
+    --background-color-accent-solid: var(--color-dark-orange-900);
+    --background-color-accent-solid-hover: var(--color-dark-orange-1000);
+    --background-color-accent-solid-active: var(--color-dark-orange-800);
     --background-color-accent-bold: var(--color-dark-orange-600);
     --text-color-accent: var(--color-dark-orange-1100);
     --text-color-accent-hover: var(--color-dark-orange-1200);
     --text-color-accent-active: var(--color-dark-orange-1200);
-    --text-color-on-accent: var(--color-white);
+    --text-color-on-accent: var(--color-grey-1200);
     --text-color-on-accent-subtle: var(--color-dark-orange-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-orange-700);
-    --border-color-accent-solid: var(--color-dark-orange-800);
-    --border-color-accent-solid-hover: var(--color-dark-orange-900);
-    --border-color-accent-solid-active: var(--color-dark-orange-700);
+    --border-color-accent-solid: var(--color-dark-orange-900);
+    --border-color-accent-solid-hover: var(--color-dark-orange-1000);
+    --border-color-accent-solid-active: var(--color-dark-orange-800);
     --outline-color-accent: var(--color-dark-orange-800);
   }
 
@@ -1287,9 +1287,9 @@
     --background-color-accent-muted: var(--color-dark-red-400);
     --background-color-accent-muted-hover: var(--color-dark-red-500);
     --background-color-accent-muted-active: var(--color-dark-red-600);
-    --background-color-accent-solid: var(--color-dark-red-800);
-    --background-color-accent-solid-hover: var(--color-dark-red-900);
-    --background-color-accent-solid-active: var(--color-dark-red-700);
+    --background-color-accent-solid: var(--color-dark-red-900);
+    --background-color-accent-solid-hover: var(--color-dark-red-1000);
+    --background-color-accent-solid-active: var(--color-dark-red-800);
     --background-color-accent-bold: var(--color-dark-red-600);
     --text-color-accent: var(--color-dark-red-1100);
     --text-color-accent-hover: var(--color-dark-red-1200);
@@ -1298,9 +1298,9 @@
     --text-color-on-accent-subtle: var(--color-dark-red-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-red-700);
-    --border-color-accent-solid: var(--color-dark-red-800);
-    --border-color-accent-solid-hover: var(--color-dark-red-900);
-    --border-color-accent-solid-active: var(--color-dark-red-700);
+    --border-color-accent-solid: var(--color-dark-red-900);
+    --border-color-accent-solid-hover: var(--color-dark-red-1000);
+    --border-color-accent-solid-active: var(--color-dark-red-800);
     --outline-color-accent: var(--color-dark-red-800);
   }
 
@@ -1312,9 +1312,9 @@
     --background-color-accent-muted: var(--color-dark-blue-400);
     --background-color-accent-muted-hover: var(--color-dark-blue-500);
     --background-color-accent-muted-active: var(--color-dark-blue-600);
-    --background-color-accent-solid: var(--color-dark-blue-800);
-    --background-color-accent-solid-hover: var(--color-dark-blue-900);
-    --background-color-accent-solid-active: var(--color-dark-blue-700);
+    --background-color-accent-solid: var(--color-dark-blue-900);
+    --background-color-accent-solid-hover: var(--color-dark-blue-1000);
+    --background-color-accent-solid-active: var(--color-dark-blue-800);
     --background-color-accent-bold: var(--color-dark-blue-600);
     --text-color-accent: var(--color-dark-blue-1100);
     --text-color-accent-hover: var(--color-dark-blue-1200);
@@ -1323,9 +1323,9 @@
     --text-color-on-accent-subtle: var(--color-dark-blue-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-blue-700);
-    --border-color-accent-solid: var(--color-dark-blue-800);
-    --border-color-accent-solid-hover: var(--color-dark-blue-900);
-    --border-color-accent-solid-active: var(--color-dark-blue-700);
+    --border-color-accent-solid: var(--color-dark-blue-900);
+    --border-color-accent-solid-hover: var(--color-dark-blue-1000);
+    --border-color-accent-solid-active: var(--color-dark-blue-800);
     --outline-color-accent: var(--color-dark-blue-800);
   }
 
@@ -1337,9 +1337,9 @@
     --background-color-accent-muted: var(--color-dark-grey-400);
     --background-color-accent-muted-hover: var(--color-dark-grey-500);
     --background-color-accent-muted-active: var(--color-dark-grey-600);
-    --background-color-accent-solid: var(--color-dark-grey-800);
-    --background-color-accent-solid-hover: var(--color-dark-grey-900);
-    --background-color-accent-solid-active: var(--color-dark-grey-700);
+    --background-color-accent-solid: var(--color-dark-grey-900);
+    --background-color-accent-solid-hover: var(--color-dark-grey-1000);
+    --background-color-accent-solid-active: var(--color-dark-grey-800);
     --background-color-accent-bold: var(--color-dark-grey-600);
     --text-color-accent: var(--color-dark-grey-1100);
     --text-color-accent-hover: var(--color-dark-grey-1200);
@@ -1348,9 +1348,9 @@
     --text-color-on-accent-subtle: var(--color-dark-grey-1100);
     --text-color-on-accent-bold: var(--color-white);
     --border-color-accent: var(--color-dark-grey-700);
-    --border-color-accent-solid: var(--color-dark-grey-800);
-    --border-color-accent-solid-hover: var(--color-dark-grey-900);
-    --border-color-accent-solid-active: var(--color-dark-grey-700);
+    --border-color-accent-solid: var(--color-dark-grey-900);
+    --border-color-accent-solid-hover: var(--color-dark-grey-1000);
+    --border-color-accent-solid-active: var(--color-dark-grey-800);
     --outline-color-accent: var(--color-dark-grey-800);
   }
 }
