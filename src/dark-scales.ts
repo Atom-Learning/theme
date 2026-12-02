@@ -77,10 +77,15 @@ const fromOklch = ([L, C, H]: Lch) => {
 export const generateScale = (
   color: string,
   reference: string[],
-  { bright = false } = {}
+  {
+    bright = false,
+    chroma,
+    fill
+  }: { bright?: boolean; chroma?: number; fill?: string } = {}
 ) => {
   const ref = reference.map(toOklch)
-  const [, cC, cH] = toOklch(color)
+  const [, ownChroma, cH] = toOklch(color)
+  const cC = chroma ?? ownChroma
   // A grey colour stays neutral whatever the reference's tint
   const scale = cC < 0.005 ? 0 : cC / (ref[8][1] || 1)
   // Radix's bright hues (lime, yellow) glow at steps 9-10, past step 11; ours
@@ -96,9 +101,13 @@ export const generateScale = (
   // hues, so it takes the colour's own chroma at the lightest step white
   // still reads on. Bright hues keep Radix's and take dark text instead
   if (!bright) steps[8] = solidForWhite(Math.max(ref[8][1] * scale, cC), cH, lightness[8])
-  const result = smoothAroundSolid(steps, cH).map(toHsl)
-  if (!bright) result[8] = keepWhiteText(result[8])
-  return result
+  // A bright hue's solid is the light scheme's bright fill, under dark text,
+  // so yellow stays yellow rather than turning mustard
+  else if (fill) steps[8] = fill
+  if (cC >= 0.005) steps[10] = textStep(steps[3], cC, cH, lightness[10])
+  // Rounded and checked before the ramp is built, so the ramp lands on it
+  if (!bright) steps[8] = keepWhiteText(toHsl(steps[8]))
+  return smoothAroundSolid(steps, cH).map(toHsl)
 }
 
 // Whole-number hsl, like the rest of colors.json
@@ -120,32 +129,71 @@ const keepWhiteText = (color: string) => {
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
+// Hue is an angle: blend the short way round, so 359° to 1° doesn't pass 180°
+const lerpHue = (a: number, b: number, t: number) =>
+  (a + ((((b - a) % 360) + 540) % 360 - 180) * t + 360) % 360
+
+const TEXT_ON_TINT = 5
+
+// Step 11 is coloured text. Radix's is a pale pastel; this takes the hue's
+// full chroma at the darkest step that still reads on its muted tint (step 4,
+// the lightest tinted fill text sits on), with margin for grey surfaces
+const textStep = (tint: string, chroma: number, hue: number, maxLightness: number) => {
+  let [lo, hi] = [toOklch(tint)[0], maxLightness]
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2
+    if (contrast(fromOklch([mid, chroma, hue]), tint) >= TEXT_ON_TINT) hi = mid
+    else lo = mid
+  }
+  return fromOklch([hi, chroma, hue])
+}
+
+// The most saturated step of a light scale: a hue's colourfulness, which its
+// darker steps (800 among them) can't hold
+const peakChroma = (values: string[]) => Math.max(...values.map((value) => toOklch(value)[1]))
+
 // Steps 6-8 climb evenly from step 5 to the solid, and step 10 sits halfway to
 // step 11, so the solid is the peak of a ramp rather than a lone bright step
 const smoothAroundSolid = (steps: string[], hue: number) => {
   const [L5, C5] = toOklch(steps[4])
-  const [L9, C9] = toOklch(steps[8])
+  const [L9, C9, H9] = toOklch(steps[8])
   const [L11, C11] = toOklch(steps[10])
+  // A steep climb to a bright solid would leave the ramp pastel, so no step
+  // drops below its own chroma; the hue turns toward the solid's as it climbs
   const ramped = [5, 6, 7].map((i) => {
     const t = (i - 4) / 4
-    return fromOklch([lerp(L5, L9, t), lerp(C5, C9, t), hue])
+    const chroma = Math.max(lerp(C5, C9, t), toOklch(steps[i])[1])
+    return fromOklch([lerp(L5, L9, t), chroma, lerpHue(hue, C9 < 0.005 ? hue : H9, t)])
   })
-  const hover = fromOklch([lerp(L9, L11, 1 / 2), lerp(C9, C11, 1 / 3), hue])
+  // Hover sits one ramp step from the solid, as Radix's step 10 does: lighter,
+  // or darker for a bright solid that already outshines its text
+  // A bright solid's ramp climbs steeply, so its hover keeps to one light-scheme
+  // step (~6 L) rather than a full ramp step
+  const gap = (L9 - L5) / 4
+  const hover = fromOklch([
+    L9 > L11 ? L9 - Math.min(gap, 0.06) : L9 + gap,
+    lerp(C9, C11, 1 / 4),
+    C9 < 0.005 ? hue : H9
+  ])
   return [...steps.slice(0, 5), ...ramped, steps[8], hover, ...steps.slice(10)]
 }
 
 const WHITE_TEXT = 4.5
 
+// The most colourful in-gamut solid that white text reaches 4.5:1 on. The
+// lightest such step isn't it: green, for one, holds more chroma a little darker
 const solidForWhite = (chroma: number, hue: number, maxLightness: number) => {
-  const at = (L: number) => fromOklch([L, chroma, hue])
-  if (contrast('#fff', at(maxLightness)) >= WHITE_TEXT) return at(maxLightness)
-  let [lo, hi] = [0, maxLightness]
-  for (let i = 0; i < 24; i++) {
-    const mid = (lo + hi) / 2
-    if (contrast('#fff', at(mid)) >= WHITE_TEXT) lo = mid
-    else hi = mid
+  let best = fromOklch([0, 0, hue])
+  let bestChroma = -1
+  for (let L = maxLightness; L > maxLightness - 0.2; L -= 0.0025) {
+    const candidate = fromOklch([L, chroma, hue])
+    const reached = toOklch(candidate)[1]
+    if (contrast('#fff', candidate) >= WHITE_TEXT && reached > bestChroma + 0.001) {
+      best = candidate
+      bestChroma = reached
+    }
   }
-  return at(lo)
+  return best
 }
 
 const luminance = (color: string) => {
@@ -159,10 +207,13 @@ export const contrast = (a: string, b: string) => {
 }
 
 /** Problems with a dark scale, or [] when it passes */
-export const checkScale = (name: string, steps: string[]) => {
+export const checkScale = (name: string, steps: string[], { bright = false } = {}) => {
   const problems: string[] = []
   const lightness = steps.map((step) => toOklch(step)[0])
+  // A bright hue's solid and hover glow past its text step, as Radix's do
+  const skip = bright ? [8, 9, 10] : []
   for (let i = 1; i < steps.length; i++) {
+    if (skip.includes(i)) continue
     if (lightness[i] <= lightness[i - 1])
       problems.push(`${name}: step ${i + 1} is not lighter than step ${i}`)
   }
@@ -224,10 +275,8 @@ const resolve = (colors: Colors, value: string): string => {
 }
 
 // Hues whose light solid fill takes dark text; in dark they do too
-const brightHues = (root: string): string[] =>
-  Object.keys(
-    JSON.parse(readFileSync(join(root, 'src', 'roles', 'accents.json'), 'utf-8')).brightFills ?? {}
-  )
+const brightFills = (root: string): Record<string, string> =>
+  JSON.parse(readFileSync(join(root, 'src', 'roles', 'accents.json'), 'utf-8')).brightFills ?? {}
 
 export const darkScales = (root = process.cwd()) => {
   const { color: colors }: { color: Colors } = JSON.parse(
@@ -237,7 +286,11 @@ export const darkScales = (root = process.cwd()) => {
     Object.entries(REFERENCES).map(([hue, reference]) => [
       hue,
       generateScale(resolve(colors, colors[hue]['800'].$value), RADIX_DARK[reference], {
-        bright: brightHues(root).includes(hue)
+        bright: hue in brightFills(root),
+        fill: hue in brightFills(root)
+          ? resolve(colors, colors[hue][brightFills(root)[hue]].$value)
+          : undefined,
+        chroma: peakChroma(STEPS.map((step) => resolve(colors, colors[hue][step].$value)))
       })
     ])
   )
@@ -270,7 +323,13 @@ export const brandScale = (brand: string, root = process.cwd()) => {
   const { color: colors }: { color: Colors } = JSON.parse(
     readFileSync(join(root, 'src', 'properties', 'colors.json'), 'utf-8')
   )
-  return generateScale(resolve(colors, source.solid), RADIX_DARK[source.reference])
+  const { color: own }: { color: Colors } = JSON.parse(
+    readFileSync(join(root, 'src', 'themes', brand, 'color.json'), 'utf-8')
+  )
+  const all = { ...colors, ...own }
+  return generateScale(resolve(all, source.solid), RADIX_DARK[source.reference], {
+    chroma: peakChroma(STEPS.map((step) => resolve(all, own.primary[step].$value)))
+  })
 }
 
 const writeBrand = (brand: string, root = process.cwd()) => {
@@ -286,7 +345,9 @@ const writeBrand = (brand: string, root = process.cwd()) => {
 if (process.argv.includes('--write')) {
   Object.keys(BRANDS).forEach((brand) => writeBrand(brand))
   const scales = darkScales()
-  const problems = Object.entries(scales).flatMap(([hue, steps]) => checkScale(hue, steps))
+  const problems = Object.entries(scales).flatMap(([hue, steps]) =>
+    checkScale(hue, steps, { bright: hue in brightFills(process.cwd()) })
+  )
   if (problems.length) console.warn(problems.join('\n'))
   writeFileSync(
     join(process.cwd(), 'src', 'properties', 'colors-dark.json'),
