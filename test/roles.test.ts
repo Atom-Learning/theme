@@ -389,6 +389,14 @@ describe('Dark scheme', () => {
 
   // Dark greys need a bigger step than light ones to read as separate, so a
   // borderless input sits two steps above the surface rather than one
+  // text-subtlest shares text-subtle's step in dark to stay at 4.5:1, which
+  // left placeholders looking like typed text; they get a dimmer step of their own
+  it('dims placeholders below subtle text in dark, and only placeholders', () => {
+    expect(themeBlock).toContain('--text-color-placeholder: var(--color-grey-700);')
+    expect(dark).toContain('--text-color-placeholder: var(--color-dark-grey-1000);')
+    expect(dark).toContain('--text-color-subtlest: var(--color-dark-grey-1100);')
+  })
+
   // Icons need 3:1, and dark-grey.900 gave 2.85:1 on a modern input
   it('keeps subtle icons at 3:1 on every dark background', () => {
     expect(dark).toContain('--text-color-icon-subtle: var(--color-dark-grey-1000);')

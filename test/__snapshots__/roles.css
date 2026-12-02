@@ -53,6 +53,7 @@
   --text-color-icon-subtle: var(--color-grey-700);
   --text-color-disabled: var(--color-grey-600);
   --text-color-faint: var(--color-grey-600);
+  --text-color-placeholder: var(--color-grey-700);
   --text-color-on-inverse: var(--color-white);
   --text-color-on-media: var(--color-white);
   --text-color-link: var(--color-primary-800);
@@ -743,6 +744,7 @@
     --text-color-icon-subtle: var(--color-dark-grey-1000);
     --text-color-disabled: var(--color-dark-grey-800);
     --text-color-faint: var(--color-dark-grey-900);
+    --text-color-placeholder: var(--color-dark-grey-1000);
     --text-color-on-inverse: var(--color-dark-grey-100);
     --text-color-link: var(--color-dark-primary-1100);
     --text-color-link-hover: var(--color-dark-primary-1200);

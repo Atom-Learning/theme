@@ -161,6 +161,9 @@
     "faint": {
       "$value": "{color.dark-grey.900}"
     },
+    "placeholder": {
+      "$value": "{color.dark-grey.1000}"
+    },
     "on-inverse": {
       "$value": "{color.dark-grey.100}"
     },
