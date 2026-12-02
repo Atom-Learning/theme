@@ -50,8 +50,8 @@ Text on a fill uses that fill's `on-` role.
 | Role | Use |
 |---|---|
 | `text-default` | Body text and headings |
-| `text-subtle` | Secondary text |
-| `text-subtlest` | Tertiary text: captions, metadata |
+| `text-subtle` | Supporting text people read: descriptions, secondary lines under a title |
+| `text-subtlest` | Incidental details people scan: timestamps, counts, captions |
 | `text-faint` | Quiet text that must stay usable: placeholders, hints |
 | `text-disabled` | Disabled control text |
 | `text-icon`, `text-icon-subtle` | Icons, and quieter icons |
