@@ -96,7 +96,23 @@ export const generateScale = (
   // hues, so it takes the colour's own chroma at the lightest step white
   // still reads on. Bright hues keep Radix's and take dark text instead
   if (!bright) steps[8] = solidForWhite(Math.max(ref[8][1] * scale, cC), cH, lightness[8])
-  return steps
+  return smoothAroundSolid(steps, cH)
+}
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+
+// Steps 6-8 climb evenly from step 5 to the solid, and step 10 sits halfway to
+// step 11, so the solid is the peak of a ramp rather than a lone bright step
+const smoothAroundSolid = (steps: string[], hue: number) => {
+  const [L5, C5] = toOklch(steps[4])
+  const [L9, C9] = toOklch(steps[8])
+  const [L11, C11] = toOklch(steps[10])
+  const ramped = [5, 6, 7].map((i) => {
+    const t = (i - 4) / 4
+    return fromOklch([lerp(L5, L9, t), lerp(C5, C9, t), hue])
+  })
+  const hover = fromOklch([lerp(L9, L11, 1 / 2), lerp(C9, C11, 1 / 3), hue])
+  return [...steps.slice(0, 5), ...ramped, steps[8], hover, ...steps.slice(10)]
 }
 
 const WHITE_TEXT = 4.5

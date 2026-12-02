@@ -8,6 +8,7 @@ import {
   brandScale,
   checkScale,
   contrast,
+  toOklch,
   darkScales,
   toTokens
 } from '../src/dark-scales.ts'
@@ -30,6 +31,16 @@ describe('Dark scales', () => {
     '%s gets lighter at every step and keeps its text steps readable',
     (hue) => {
       expect(checkScale(hue, darkScales()[hue])).toEqual([])
+    }
+  )
+
+  it.each(Object.keys(REFERENCES).filter((hue) => hue !== 'grey'))(
+    '%s ramps evenly into its solid step, not a lone bright step',
+    (hue) => {
+      const [L, C] = [0, 1].map((at) => darkScales()[hue].map((step) => toOklch(step)[at]))
+      for (let i = 5; i <= 8; i++) expect(C[i]).toBeGreaterThan(C[i - 1])
+      const gaps = [5, 6, 7, 8].map((i) => L[i] - L[i - 1])
+      for (const gap of gaps) expect(gap).toBeCloseTo(gaps[0], 2)
     }
   )
 
