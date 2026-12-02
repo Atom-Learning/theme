@@ -55,6 +55,7 @@
     "icon-subtle": { "$value": "{color.grey.700}" },
     "disabled": { "$value": "{color.grey.600}" },
     "faint": { "$value": "{color.grey.600}" },
+    "placeholder": { "$value": "{color.grey.700}" },
     "on-inverse": { "$value": "{color.white}" },
     "on-media": { "$value": "{color.white}" },
     "link": { "$value": "{color.primary.800}" },

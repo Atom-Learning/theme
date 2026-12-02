@@ -28,7 +28,7 @@ const ACCENT_TEXT = /^text\.accent(-hover|-active)?$/
 // picked by contrast
 const DARK_ON_FILL: Record<string, string> = {
   'on-accent': '900',
-  'on-accent-bold': '600'
+  'on-accent-bold': 'bold'
 }
 const DARK_INK = '{color.grey.1200}'
 
@@ -72,10 +72,11 @@ interface Accents {
   brightText?: Record<string, string>
   // A tone reads its own palette scale (color.<tone>.100–1200), or a hue's
   // when it has none
-  // darkHue: the dark scale a tone reads, as tones have no dark palette of their own
+  // darkHue: the dark scale for a tone whose light palette is a hue's alias (info).
+  // brightFill: the light step a tone's solid uses under dark text (warning)
   tones: Record<
     string,
-    { hue?: string; darkHue?: string; roles?: Record<string, string> }
+    { hue?: string; darkHue?: string; brightFill?: string; roles?: Record<string, string> }
   >
 }
 
@@ -101,7 +102,7 @@ const remap = (value: string, to: (step: string) => string): string => {
 // Dark roles read the dark scales, which have no status tokens to swap in
 const remapDark = (value: string, hue: string): string => {
   const [, step] =
-    reference(value).match(/^color\.dark-primary\.(\d+)$/) ?? []
+    reference(value).match(/^color\.dark-primary\.(\d+|bold)$/) ?? []
   return step ? `{color.dark-${hue}.${step}}` : value
 }
 

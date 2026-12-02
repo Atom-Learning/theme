@@ -75,6 +75,9 @@
       },
       "1200": {
         "$value": "{color.dark-blue.1200}"
+      },
+      "bold": {
+        "$value": "{color.dark-blue.bold}"
       }
     }
   }

@@ -371,20 +371,51 @@ describe('Dark scheme', () => {
   it("points the accent roles at the hue's dark scale", () => {
     expect(darkAccent('pink')).toContain('--background-color-accent-subtle: var(--color-dark-pink-300);')
     expect(darkAccent('pink')).toContain('--background-color-accent-solid: var(--color-dark-pink-900);')
-    expect(darkAccent('pink')).toContain('--background-color-accent-bold: var(--color-dark-pink-600);')
+    expect(darkAccent('pink')).toContain('--background-color-accent-bold: var(--color-dark-pink-bold);')
     expect(darkAccent('pink')).toContain('--text-color-on-accent-subtle: var(--color-dark-pink-1100);')
   })
 
-  it("gives a tone its hue's dark scale, with no light status tokens", () => {
-    expect(darkAccent('warning')).toContain('--text-color-accent: var(--color-dark-orange-1100);')
+  it("gives a tone its own dark scale, with no light status tokens", () => {
+    expect(darkAccent('warning')).toContain('--text-color-accent: var(--color-dark-warning-1100);')
     expect(darkAccent('warning')).not.toContain('warning-text')
-    expect(darkAccent('danger')).toContain('--background-color-accent-solid: var(--color-dark-red-900);')
+    expect(darkAccent('danger')).toContain('--background-color-accent-solid: var(--color-dark-danger-900);')
+    // info's light palette is blue's, so it reads blue's dark scale
+    expect(darkAccent('info')).toContain('--background-color-accent-solid: var(--color-dark-blue-900);')
   })
 
   // Radix's grey jumps from 4:1 at step 10 to 8.5:1 at 11, so the quietest
   // text shares the subtle step rather than miss 4.5:1
   it('keeps the quietest text readable in dark', () => {
     expect(dark).toContain('--text-color-subtlest: var(--color-dark-grey-1100);')
+  })
+
+  // text-subtlest shares text-subtle's step in dark to stay at 4.5:1, which
+  // left placeholders looking like typed text; they get a dimmer step of their own
+  it('dims placeholders below subtle text in dark, and only placeholders', () => {
+    expect(themeBlock).toContain('--text-color-placeholder: var(--color-grey-700);')
+    expect(dark).toContain('--text-color-placeholder: var(--color-dark-grey-1000);')
+    expect(dark).toContain('--text-color-subtlest: var(--color-dark-grey-1100);')
+  })
+
+  it('keeps hover translucent in dark, so it shows on any surface', () => {
+    expect(dark).toContain('--background-color-hover: var(--color-dark-alpha-100);')
+    expect(dark).toContain('--background-color-active: var(--color-dark-alpha-150);')
+  })
+
+  // Grey steps read closer together in dark, so neutral fills (skeletons,
+  // tracks) sit a step further from the surface than light's do
+  it('lifts neutral fills clear of the surface in dark', () => {
+    expect(dark).toContain('--background-color-neutral: var(--color-dark-grey-500);')
+  })
+
+  it('keeps accent borders in the quiet tint range in dark', () => {
+    expect(dark).toContain('--border-color-accent: var(--color-dark-primary-500);')
+    expect(darkAccent('pink')).toContain('--border-color-accent: var(--color-dark-pink-500);')
+  })
+
+  // Icons need 3:1, and dark-grey.900 gave 2.85:1 on a modern input
+  it('keeps subtle icons at 3:1 on every dark background', () => {
+    expect(dark).toContain('--text-color-icon-subtle: var(--color-dark-grey-1000);')
   })
 
   // Dark greys need a bigger step than light ones to read as separate, so a
@@ -431,5 +462,24 @@ describe('Dark scheme', () => {
   it('has a dark scope for every accent', async () => {
     const { accents } = await import(path.join(process.cwd(), 'lib', 'roles.js'))
     for (const name of accents) darkAccent(name)
+  })
+})
+
+describe('Role guide', () => {
+  // roles.md ships in the package for people and coding agents choosing a role,
+  // so a role the guide doesn't mention is a role nobody is told how to use
+  it('covers every role and accent', async () => {
+    const guide = fs.readFileSync(path.join(process.cwd(), 'roles.md'), 'utf-8')
+    const names = await import(path.join(process.cwd(), 'lib', 'roles.js'))
+    const utilities = { background: 'bg', text: 'text', border: 'border', outline: 'outline' }
+    const expected = [
+      ...Object.entries(utilities).flatMap(([namespace, utility]) =>
+        names.roles[namespace].map((role: string) => `\`${utility}-${role}\``)
+      ),
+      ...names.shadows.map((role: string) => `\`shadow-${role}\``),
+      ...names.accents.map((accent: string) => `\`${accent}\``)
+    ]
+
+    expect(expected.filter((name) => !guide.includes(name))).toEqual([])
   })
 })
