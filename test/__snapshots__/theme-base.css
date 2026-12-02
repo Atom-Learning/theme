@@ -29,6 +29,7 @@
   --color-dark-grey-1000: hsl(0, 0%, 49%);
   --color-dark-grey-1100: hsl(0, 0%, 71%);
   --color-dark-grey-1200: hsl(0, 0%, 93%);
+  --color-dark-grey-bold: hsl(0, 0%, 25%);
   --color-dark-blue-100: hsl(217, 45%, 9%);
   --color-dark-blue-200: hsl(217, 46%, 11%);
   --color-dark-blue-300: hsl(218, 44%, 17%);
@@ -41,6 +42,7 @@
   --color-dark-blue-1000: hsl(219, 94%, 58%);
   --color-dark-blue-1100: hsl(218, 100%, 71%);
   --color-dark-blue-1200: hsl(218, 100%, 91%);
+  --color-dark-blue-bold: hsl(228, 82%, 35%);
   --color-dark-pink-100: hsl(327, 21%, 8%);
   --color-dark-pink-200: hsl(323, 31%, 10%);
   --color-dark-pink-300: hsl(321, 33%, 15%);
@@ -53,6 +55,7 @@
   --color-dark-pink-1000: hsl(318, 63%, 55%);
   --color-dark-pink-1100: hsl(319, 87%, 67%);
   --color-dark-pink-1200: hsl(325, 92%, 91%);
+  --color-dark-pink-bold: hsl(319, 56%, 26%);
   --color-dark-marsh-100: hsl(140, 8%, 7%);
   --color-dark-marsh-200: hsl(140, 6%, 9%);
   --color-dark-marsh-300: hsl(146, 10%, 14%);
@@ -65,6 +68,7 @@
   --color-dark-marsh-1000: hsl(146, 19%, 44%);
   --color-dark-marsh-1100: hsl(145, 21%, 59%);
   --color-dark-marsh-1200: hsl(143, 33%, 86%);
+  --color-dark-marsh-bold: hsl(146, 17%, 18%);
   --color-dark-green-100: hsl(150, 29%, 7%);
   --color-dark-green-200: hsl(152, 30%, 8%);
   --color-dark-green-300: hsl(155, 64%, 11%);
@@ -77,6 +81,7 @@
   --color-dark-green-1000: hsl(161, 100%, 26%);
   --color-dark-green-1100: hsl(161, 100%, 37%);
   --color-dark-green-1200: hsl(151, 88%, 78%);
+  --color-dark-green-bold: hsl(166, 67%, 20%);
   --color-dark-red-100: hsl(6, 24%, 8%);
   --color-dark-red-200: hsl(7, 32%, 10%);
   --color-dark-red-300: hsl(4, 44%, 15%);
@@ -89,6 +94,7 @@
   --color-dark-red-1000: hsl(1, 83%, 58%);
   --color-dark-red-1100: hsl(3, 100%, 68%);
   --color-dark-red-1200: hsl(7, 100%, 90%);
+  --color-dark-red-bold: hsl(357, 79%, 26%);
   --color-dark-orange-100: hsl(20, 23%, 8%);
   --color-dark-orange-200: hsl(17, 29%, 9%);
   --color-dark-orange-300: hsl(18, 51%, 14%);
@@ -101,6 +107,7 @@
   --color-dark-orange-1000: hsl(29, 100%, 78%);
   --color-dark-orange-1100: hsl(33, 91%, 55%);
   --color-dark-orange-1200: hsl(18, 100%, 91%);
+  --color-dark-orange-bold: hsl(18, 93%, 35%);
   --color-dark-purple-100: hsl(240, 22%, 10%);
   --color-dark-purple-200: hsl(244, 26%, 12%);
   --color-dark-purple-300: hsl(244, 28%, 19%);
@@ -113,6 +120,7 @@
   --color-dark-purple-1000: hsl(248, 73%, 66%);
   --color-dark-purple-1100: hsl(246, 100%, 78%);
   --color-dark-purple-1200: hsl(240, 100%, 94%);
+  --color-dark-purple-bold: hsl(257, 54%, 31%);
   --color-dark-cyan-100: hsl(210, 43%, 8%);
   --color-dark-cyan-200: hsl(212, 36%, 10%);
   --color-dark-cyan-300: hsl(210, 54%, 16%);
@@ -125,6 +133,7 @@
   --color-dark-cyan-1000: hsl(207, 75%, 46%);
   --color-dark-cyan-1100: hsl(209, 97%, 64%);
   --color-dark-cyan-1200: hsl(211, 100%, 90%);
+  --color-dark-cyan-bold: hsl(205, 100%, 21%);
   --color-dark-teal-100: hsl(173, 27%, 6%);
   --color-dark-teal-200: hsl(175, 27%, 9%);
   --color-dark-teal-300: hsl(177, 73%, 10%);
@@ -137,6 +146,7 @@
   --color-dark-teal-1000: hsl(178, 100%, 26%);
   --color-dark-teal-1100: hsl(178, 100%, 36%);
   --color-dark-teal-1200: hsl(176, 74%, 79%);
+  --color-dark-teal-bold: hsl(183, 100%, 13%);
   --color-dark-magenta-100: hsl(344, 26%, 8%);
   --color-dark-magenta-200: hsl(340, 38%, 11%);
   --color-dark-magenta-300: hsl(342, 36%, 16%);
@@ -149,6 +159,7 @@
   --color-dark-magenta-1000: hsl(335, 75%, 57%);
   --color-dark-magenta-1100: hsl(338, 100%, 70%);
   --color-dark-magenta-1200: hsl(344, 100%, 91%);
+  --color-dark-magenta-bold: hsl(333, 86%, 25%);
   --color-dark-lime-100: hsl(86, 23%, 6%);
   --color-dark-lime-200: hsl(82, 27%, 8%);
   --color-dark-lime-300: hsl(82, 31%, 12%);
@@ -161,6 +172,7 @@
   --color-dark-lime-1000: hsl(76, 58%, 50%);
   --color-dark-lime-1100: hsl(75, 89%, 37%);
   --color-dark-lime-1200: hsl(84, 81%, 85%);
+  --color-dark-lime-bold: hsl(76, 100%, 15%);
   --color-dark-lapis-100: hsl(229, 33%, 9%);
   --color-dark-lapis-200: hsl(229, 36%, 12%);
   --color-dark-lapis-300: hsl(231, 33%, 19%);
@@ -173,6 +185,7 @@
   --color-dark-lapis-1000: hsl(234, 83%, 65%);
   --color-dark-lapis-1100: hsl(231, 100%, 76%);
   --color-dark-lapis-1200: hsl(228, 100%, 92%);
+  --color-dark-lapis-bold: hsl(240, 64%, 29%);
   --color-dark-maroon-100: hsl(13, 22%, 8%);
   --color-dark-maroon-200: hsl(12, 20%, 10%);
   --color-dark-maroon-300: hsl(10, 49%, 15%);
@@ -185,6 +198,7 @@
   --color-dark-maroon-1000: hsl(8, 68%, 54%);
   --color-dark-maroon-1100: hsl(8, 94%, 66%);
   --color-dark-maroon-1200: hsl(10, 96%, 90%);
+  --color-dark-maroon-bold: hsl(346, 79%, 22%);
   --color-dark-emerald-100: hsl(158, 24%, 7%);
   --color-dark-emerald-200: hsl(156, 22%, 9%);
   --color-dark-emerald-300: hsl(159, 51%, 12%);
@@ -197,6 +211,7 @@
   --color-dark-emerald-1000: hsl(162, 72%, 31%);
   --color-dark-emerald-1100: hsl(158, 42%, 51%);
   --color-dark-emerald-1200: hsl(155, 69%, 81%);
+  --color-dark-emerald-bold: hsl(165, 100%, 13%);
   --color-dark-yellow-100: hsl(42, 31%, 6%);
   --color-dark-yellow-200: hsl(44, 26%, 8%);
   --color-dark-yellow-300: hsl(44, 70%, 10%);
@@ -209,6 +224,7 @@
   --color-dark-yellow-1000: hsl(48, 100%, 75%);
   --color-dark-yellow-1100: hsl(51, 100%, 44%);
   --color-dark-yellow-1200: hsl(42, 100%, 86%);
+  --color-dark-yellow-bold: hsl(44, 100%, 18%);
   --color-dark-success-100: hsl(111, 20%, 7%);
   --color-dark-success-200: hsl(113, 20%, 9%);
   --color-dark-success-300: hsl(115, 34%, 13%);
@@ -221,6 +237,7 @@
   --color-dark-success-1000: hsl(119, 75%, 31%);
   --color-dark-success-1100: hsl(116, 47%, 50%);
   --color-dark-success-1200: hsl(115, 77%, 82%);
+  --color-dark-success-bold: hsl(126, 100%, 17%);
   --color-dark-warning-100: hsl(38, 33%, 6%);
   --color-dark-warning-200: hsl(38, 36%, 9%);
   --color-dark-warning-300: hsl(39, 88%, 10%);
@@ -233,6 +250,7 @@
   --color-dark-warning-1000: hsl(37, 100%, 82%);
   --color-dark-warning-1100: hsl(43, 100%, 48%);
   --color-dark-warning-1200: hsl(37, 100%, 87%);
+  --color-dark-warning-bold: hsl(41, 100%, 41%);
   --color-dark-danger-100: hsl(11, 27%, 8%);
   --color-dark-danger-200: hsl(7, 36%, 10%);
   --color-dark-danger-300: hsl(7, 34%, 14%);
@@ -245,6 +263,7 @@
   --color-dark-danger-1000: hsl(4, 88%, 56%);
   --color-dark-danger-1100: hsl(6, 100%, 66%);
   --color-dark-danger-1200: hsl(8, 100%, 90%);
+  --color-dark-danger-bold: hsl(0, 97%, 34%);
   --color-black: #000;
   --color-white: #fff;
   --color-grey-50: hsl(0, 0%, 98%);
@@ -459,6 +478,8 @@
   --color-alpha-200: hsla(0, 0%, 20%, 0.2);
   --color-alpha-250: hsla(0, 0%, 20%, 0.25);
   --color-alpha-600: hsla(0, 0%, 20%, 0.6);
+  --color-dark-alpha-100: hsla(0, 0%, 100%, 0.06);
+  --color-dark-alpha-150: hsla(0, 0%, 100%, 0.1);
   --color-info-100: hsl(215, 100%, 98%);
   --color-info-200: hsl(212, 100%, 95%);
   --color-info-300: hsl(211, 100%, 92%);

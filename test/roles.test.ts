@@ -371,7 +371,7 @@ describe('Dark scheme', () => {
   it("points the accent roles at the hue's dark scale", () => {
     expect(darkAccent('pink')).toContain('--background-color-accent-subtle: var(--color-dark-pink-300);')
     expect(darkAccent('pink')).toContain('--background-color-accent-solid: var(--color-dark-pink-900);')
-    expect(darkAccent('pink')).toContain('--background-color-accent-bold: var(--color-dark-pink-600);')
+    expect(darkAccent('pink')).toContain('--background-color-accent-bold: var(--color-dark-pink-bold);')
     expect(darkAccent('pink')).toContain('--text-color-on-accent-subtle: var(--color-dark-pink-1100);')
   })
 
@@ -397,6 +397,22 @@ describe('Dark scheme', () => {
     expect(themeBlock).toContain('--text-color-placeholder: var(--color-grey-700);')
     expect(dark).toContain('--text-color-placeholder: var(--color-dark-grey-1000);')
     expect(dark).toContain('--text-color-subtlest: var(--color-dark-grey-1100);')
+  })
+
+  it('keeps hover translucent in dark, so it shows on any surface', () => {
+    expect(dark).toContain('--background-color-hover: var(--color-dark-alpha-100);')
+    expect(dark).toContain('--background-color-active: var(--color-dark-alpha-150);')
+  })
+
+  // Grey steps read closer together in dark, so neutral fills (skeletons,
+  // tracks) sit a step further from the surface than light's do
+  it('lifts neutral fills clear of the surface in dark', () => {
+    expect(dark).toContain('--background-color-neutral: var(--color-dark-grey-500);')
+  })
+
+  it('keeps accent borders in the quiet tint range in dark', () => {
+    expect(dark).toContain('--border-color-accent: var(--color-dark-primary-500);')
+    expect(darkAccent('pink')).toContain('--border-color-accent: var(--color-dark-pink-500);')
   })
 
   // Icons need 3:1, and dark-grey.900 gave 2.85:1 on a modern input

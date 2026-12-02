@@ -28,6 +28,7 @@
   --color-dark-primary-1000: hsl(224, 80%, 60%);
   --color-dark-primary-1100: hsl(222, 100%, 73%);
   --color-dark-primary-1200: hsl(220, 100%, 92%);
+  --color-dark-primary-bold: hsl(224, 57%, 36%);
   --font-display: 'Inter', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
 }

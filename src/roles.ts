@@ -28,7 +28,7 @@ const ACCENT_TEXT = /^text\.accent(-hover|-active)?$/
 // picked by contrast
 const DARK_ON_FILL: Record<string, string> = {
   'on-accent': '900',
-  'on-accent-bold': '600'
+  'on-accent-bold': 'bold'
 }
 const DARK_INK = '{color.grey.1200}'
 
@@ -102,7 +102,7 @@ const remap = (value: string, to: (step: string) => string): string => {
 // Dark roles read the dark scales, which have no status tokens to swap in
 const remapDark = (value: string, hue: string): string => {
   const [, step] =
-    reference(value).match(/^color\.dark-primary\.(\d+)$/) ?? []
+    reference(value).match(/^color\.dark-primary\.(\d+|bold)$/) ?? []
   return step ? `{color.dark-${hue}.${step}}` : value
 }
 

@@ -7,7 +7,10 @@ import {
   REFERENCES,
   TINT_CHROMA,
   TINT_CHROMA_BY_SCALE,
+  brandBold,
   brandScale,
+  darkBolds,
+  BOLD_ON_PAGE,
   brightFills,
   checkScale,
   contrast,
@@ -24,7 +27,7 @@ const BRIGHT = brightFills()
 describe('Dark scales', () => {
   it('match what the generator writes', () => {
     expect(read('src', 'properties', 'colors-dark.json')).toEqual(
-      toTokens(darkScales())
+      toTokens(darkScales(), darkBolds())
     )
   })
 
@@ -107,6 +110,19 @@ describe('Dark scales', () => {
     if (contrast(steps[8], steps[3]) >= 5) expect(steps[10]).toBe(steps[8])
   })
 
+  // Bold is the light scheme's deep step 1000, unless that is near black on
+  // the dark page (grey, atom-school's navy)
+  it('takes bold fills from the light 1000 step where they show on the page', () => {
+    const bolds = darkBolds()
+    const page = darkScales().grey[0]
+    expect(bolds.blue).toBe('hsl(228, 82%, 35%)')
+    expect(bolds.grey).toBe(darkScales().grey[5])
+    expect(brandBold('atom-school')).toBe(brandScale('atom-school')[5])
+    for (const [scale, bold] of Object.entries(bolds)) {
+      expect(contrast(bold, page), scale).toBeGreaterThanOrEqual(BOLD_ON_PAGE)
+    }
+  })
+
   // The brand scope's text on its solid fill is always white, at 5:1 so the
   // solid sits a little darker than light's
   it.each(Object.keys(BRANDS))('%s takes white text on its dark solid fill', (brand) => {
@@ -115,9 +131,10 @@ describe('Dark scales', () => {
   })
 
   it.each(Object.keys(BRANDS))('%s has the dark primary scale the generator writes', (brand) => {
-    const written = read('src', 'themes', brand, 'color.json').color['dark-primary']
-    expect(Object.values(written).map((step) => (step as { $value: string }).$value)).toEqual(
+    const { bold, ...steps } = read('src', 'themes', brand, 'color.json').color['dark-primary']
+    expect(Object.values(steps).map((step) => (step as { $value: string }).$value)).toEqual(
       brandScale(brand)
     )
+    expect(bold.$value).toBe(brandBold(brand))
   })
 })

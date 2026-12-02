@@ -331,13 +331,42 @@ export const darkScales = (root = process.cwd()) => {
   )
 }
 
-export const toTokens = (scales: Record<string, string[]>) => ({
+// Bold fills (table headers, bold banners) take the light scheme's deep step
+// 1000, so bold is the same colour in both schemes. Where that step is near
+// black (grey, atom-school's navy) it would vanish on the page, so the dark
+// scale's own 600 stands in
+export const BOLD_ON_PAGE = 1.3
+
+const darkBold = (light1000: string, darkSteps: string[], darkPage: string) =>
+  contrast(light1000, darkPage) >= BOLD_ON_PAGE ? light1000 : darkSteps[5]
+
+/** Each scale's bold fill, from its light step 1000 */
+export const darkBolds = (root = process.cwd()) => {
+  const { color: colors }: { color: Colors } = JSON.parse(
+    readFileSync(join(root, 'src', 'properties', 'colors.json'), 'utf-8')
+  )
+  const scales = darkScales(root)
+  return Object.fromEntries(
+    Object.entries(scales).map(([hue, steps]) => [
+      hue,
+      darkBold(toHsl(resolve(colors, colors[hue]['1000'].$value)), steps, scales.grey[0])
+    ])
+  )
+}
+
+export const toTokens = (
+  scales: Record<string, string[]>,
+  bolds: Record<string, string> = {}
+) => ({
   color: {
     $type: 'color',
     ...Object.fromEntries(
       Object.entries(scales).map(([hue, steps]) => [
         `dark-${hue}`,
-        Object.fromEntries(steps.map((value, i) => [STEPS[i], { $value: value }]))
+        {
+          ...Object.fromEntries(steps.map((value, i) => [STEPS[i], { $value: value }])),
+          ...(bolds[hue] ? { bold: { $value: bolds[hue] } } : {})
+        }
       ])
     )
   }
@@ -355,6 +384,28 @@ export const brandScale = (brand: string, root = process.cwd()) => {
   const source = BRANDS[brand]
   if ('hue' in source)
     return STEPS.map((step) => `{color.dark-${source.hue}.${step}}`)
+  return generateBrandScale(brand, source, root)
+}
+
+/** A brand's dark bold fill: its light primary 1000, unless near black */
+export const brandBold = (brand: string, root = process.cwd()) => {
+  const source = BRANDS[brand]
+  if ('hue' in source) return `{color.dark-${source.hue}.bold}`
+  const { color: colors }: { color: Colors } = JSON.parse(
+    readFileSync(join(root, 'src', 'properties', 'colors.json'), 'utf-8')
+  )
+  const { color: own }: { color: Colors } = JSON.parse(
+    readFileSync(join(root, 'src', 'themes', brand, 'color.json'), 'utf-8')
+  )
+  const light1000 = toHsl(resolve({ ...colors, ...own }, own.primary['1000'].$value))
+  return darkBold(light1000, generateBrandScale(brand, source, root), darkScales(root).grey[0])
+}
+
+const generateBrandScale = (
+  brand: string,
+  source: { solid: string; reference: string },
+  root: string
+) => {
   const { color: colors }: { color: Colors } = JSON.parse(
     readFileSync(join(root, 'src', 'properties', 'colors.json'), 'utf-8')
   )
@@ -371,9 +422,10 @@ const writeBrand = (brand: string, root = process.cwd()) => {
   const file = join(root, 'src', 'themes', brand, 'color.json')
   const tokens = JSON.parse(readFileSync(file, 'utf-8'))
   delete tokens.color.dark
-  tokens.color['dark-primary'] = Object.fromEntries(
-    brandScale(brand, root).map((value, i) => [STEPS[i], { $value: value }])
-  )
+  tokens.color['dark-primary'] = {
+    ...Object.fromEntries(brandScale(brand, root).map((value, i) => [STEPS[i], { $value: value }])),
+    bold: { $value: brandBold(brand, root) }
+  }
   writeFileSync(file, `${JSON.stringify(tokens, null, 2)}\n`)
 }
 
@@ -386,7 +438,7 @@ if (process.argv.includes('--write')) {
   if (problems.length) console.warn(problems.join('\n'))
   writeFileSync(
     join(process.cwd(), 'src', 'properties', 'colors-dark.json'),
-    `${JSON.stringify(toTokens(scales), null, 2)}\n`
+    `${JSON.stringify(toTokens(scales, darkBolds()), null, 2)}\n`
   )
   console.log(`Wrote ${Object.keys(scales).length} dark scales`)
 }
