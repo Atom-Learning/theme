@@ -3,7 +3,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import {
+  BORDER_CHROMA,
   BRANDS,
+  HOVER_STEP,
   REFERENCES,
   TINT_CHROMA,
   TINT_CHROMA_BY_SCALE,
@@ -62,8 +64,11 @@ describe('Dark scales', () => {
     "%s's hover sits next to its solid, in the solid's hue",
     (hue) => {
       const [L, , H] = [0, 1, 2].map((at) => darkScales()[hue].map((step) => toOklch(step)[at]))
+      // At least one light-scheme step, so a shallow ramp's hover still shows
       const ramp = (L[8] - L[4]) / 4
-      expect(Math.abs(L[9] - L[8])).toBeLessThanOrEqual(ramp + 0.01)
+      const distance = Math.abs(L[9] - L[8])
+      expect(distance).toBeGreaterThanOrEqual(HOVER_STEP - 0.01)
+      expect(distance).toBeLessThanOrEqual(Math.max(ramp, HOVER_STEP) + 0.01)
       // Short way round the hue circle, so magenta's 359° and 1° are 2° apart.
       // Only the solid's neighbours: orange's ramp turns ~20° from 500 to 900,
       // as its light bright fill is yellower than its base
@@ -90,11 +95,22 @@ describe('Dark scales', () => {
     }
   )
 
-  it.each(Object.keys(REFERENCES))("%s's tint steps (200-500) are capped in chroma", (hue) => {
+  // Whole-number hsl rounding can nudge chroma a hair over
+  it.each(Object.keys(REFERENCES))("%s's tint steps (200-400) are capped in chroma", (hue) => {
     const cap = TINT_CHROMA_BY_SCALE[hue] ?? TINT_CHROMA
-    for (const step of darkScales()[hue].slice(1, 5)) {
-      // Whole-number hsl rounding can nudge chroma a hair over
+    for (const step of darkScales()[hue].slice(1, 4)) {
       expect(toOklch(step)[1]).toBeLessThanOrEqual(cap + 0.005)
+    }
+  })
+
+  // 500 is the accent border, so a little more; 600-800 then climb to the solid
+  // without a lone jump at 600
+  it.each(Object.keys(REFERENCES))("%s's chroma climbs evenly from 500 to its solid", (hue) => {
+    const C = darkScales()[hue].map((step) => toOklch(step)[1])
+    const cap = Math.max(TINT_CHROMA_BY_SCALE[hue] ?? TINT_CHROMA, BORDER_CHROMA)
+    expect(C[4]).toBeLessThanOrEqual(cap + 0.005)
+    for (const i of [5, 6, 7]) {
+      expect(C[i]).toBeLessThanOrEqual(C[4] + ((C[8] - C[4]) * (i - 4)) / 4 + 0.005)
     }
   })
 

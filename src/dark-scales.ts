@@ -125,14 +125,28 @@ export const generateScale = (
   return capTints(smoothAroundSolid(steps, cH), tintChroma).map(toHslNearest)
 }
 
+// Step 5 is the accent border, a line rather than a fill, so it can carry more
+export const BORDER_CHROMA = 0.07
+
 // Steps 2-5 fill large areas (tints, muted fills). Radix keeps a lot of chroma
-// there, which reads heavy on dark; capped, they stay as quiet as light's tints
-const capTints = (steps: string[], cap: number) =>
-  steps.map((step, i) => {
+// there, which reads heavy on dark; capped, they stay as quiet as light's tints.
+// Steps 6-8 then climb evenly to the solid, so 6 isn't a lone jump in chroma
+const capTints = (steps: string[], cap: number) => {
+  const capped = steps.map((step, i) => {
     if (i < 1 || i > 4) return step
+    const limit = i === 4 ? Math.max(cap, BORDER_CHROMA) : cap
     const [L, C, H] = toOklch(step)
-    return C > cap ? fromOklch([L, cap, H]) : step
+    return C > limit ? fromOklch([L, limit, H]) : step
   })
+  const C5 = toOklch(capped[4])[1]
+  const C9 = toOklch(capped[8])[1]
+  return capped.map((step, i) => {
+    if (i < 5 || i > 7) return step
+    const limit = lerp(C5, C9, (i - 4) / 4)
+    const [L, C, H] = toOklch(step)
+    return C > limit ? fromOklch([L, limit, H]) : step
+  })
+}
 
 // Whole-number hsl, like the rest of colors.json
 const toHsl = (color: string) => {
@@ -222,6 +236,8 @@ const peakChroma = (values: string[]) => Math.max(...values.map((value) => toOkl
 
 // Steps 6-8 climb evenly from step 5 to the solid, and step 10 sits halfway to
 // step 11, so the solid is the peak of a ramp rather than a lone bright step
+export const HOVER_STEP = 0.06
+
 const smoothAroundSolid = (steps: string[], hue: number) => {
   const [L5, C5] = toOklch(steps[4])
   const [L9, C9, H9] = toOklch(steps[8])
@@ -234,12 +250,12 @@ const smoothAroundSolid = (steps: string[], hue: number) => {
     return fromOklch([lerp(L5, L9, t), chroma, lerpHue(hue, C9 < 0.005 ? hue : H9, t)])
   })
   // Hover sits one ramp step from the solid, as Radix's step 10 does: lighter,
-  // or darker for a bright solid that already outshines its text
-  // A bright solid's ramp climbs steeply, so its hover keeps to one light-scheme
-  // step (~6 L) rather than a full ramp step
+  // or darker for a bright solid that already outshines its text. At least one
+  // light-scheme step (~6 L) either way: a shallow ramp's step is too faint to see
+  // A bright solid's ramp climbs steeply, so its hover keeps to that one step
   const gap = (L9 - L5) / 4
   const hover = fromOklch([
-    L9 > L11 ? L9 - Math.min(gap, 0.06) : L9 + gap,
+    L9 > L11 ? L9 - Math.min(gap, HOVER_STEP) : L9 + Math.max(gap, HOVER_STEP),
     lerp(C9, C11, 1 / 4),
     C9 < 0.005 ? hue : H9
   ])
