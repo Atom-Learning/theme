@@ -270,13 +270,13 @@
   --color-danger-500: hsl(356, 96%, 83%);
   --color-danger-600: hsl(357, 90%, 73%);
   --color-danger-700: hsl(357, 80%, 59%);
-  --color-danger-800: hsl(0, 96%, 48%);
+  --color-danger-800: hsl(0, 96%, 47%);
   --color-danger-900: hsl(0, 96%, 41%);
   --color-danger-1000: hsl(0, 97%, 34%);
   --color-danger-1100: hsl(357, 91%, 17%);
   --color-danger-1200: hsl(357, 73%, 10%);
   --color-danger-light: hsl(0, 77%, 95%);
-  --color-danger: hsl(0, 96%, 48%);
+  --color-danger: hsl(0, 96%, 47%);
   --color-danger-mid: hsl(0, 96%, 41%);
   --color-danger-dark: hsl(0, 97%, 34%);
   --color-warning-100: hsl(39, 100%, 94%);
