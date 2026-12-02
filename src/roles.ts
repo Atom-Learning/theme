@@ -260,6 +260,7 @@ export const buildRoles = (): void => {
 
   const darkList = readRoles(join(root, 'src', 'roles', 'dark.json'))
   const darkAccentRoles = darkList.filter(isAccent)
+  const lightValue = new Map(list.map((role) => [key(role), role.value]))
   const darkHueScope = (name: string, hue: string): string => {
     if (!darkColors[hue]) throw new Error(`${name} has no color.dark-${hue} scale`)
     return accentScope(
@@ -287,7 +288,14 @@ export const buildRoles = (): void => {
   const darkScope = `  ${[DARK, ...scopes.map((scope) => `${DARK} ${scope}`)].join(',\n  ')} {
     color-scheme: dark;
     ${[
-      ...darkList.map(declare),
+      // A role dark leaves as it is already holds that value, unless a brand
+      // scope below could have changed it
+      ...darkList
+        .filter(
+          (role) =>
+            lightValue.get(key(role)) !== role.value || overridden.has(key(role))
+        )
+        .map(declare),
       ...elevations(darkShadows),
       // --shadow-* resolved its var() on :root, above this scope
       ...Object.keys(darkShadows).map(

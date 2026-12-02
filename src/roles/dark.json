@@ -42,6 +42,12 @@
     "scrim": {
       "$value": "{color.alpha.600}"
     },
+    "media-scrim": {
+      "$value": "{color.shade.600}"
+    },
+    "media-scrim-hover": {
+      "$value": "{color.shade.750}"
+    },
     "accent-subtle": {
       "$value": "{color.dark-primary.300}"
     },
@@ -157,6 +163,9 @@
     },
     "on-inverse": {
       "$value": "{color.dark-grey.100}"
+    },
+    "on-media": {
+      "$value": "{color.white}"
     },
     "link": {
       "$value": "{color.dark-primary.1100}"

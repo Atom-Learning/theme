@@ -101,6 +101,20 @@ describe('Faint text', () => {
   })
 })
 
+describe('Media roles', () => {
+  // Photos and video look the same in every theme, so the veil over them and
+  // the text on it must not change with brand, accent or mode
+  it('are a fixed black veil with white text on it', () => {
+    expect(themeBlock).toContain('--background-color-media-scrim: var(--color-shade-600);')
+    expect(themeBlock).toContain('--background-color-media-scrim-hover: var(--color-shade-750);')
+    expect(themeBlock).toContain('--text-color-on-media: var(--color-white);')
+  })
+
+  it('no brand or accent scope overrides them', () => {
+    expect(scopes).not.toMatch(/--(background|text)-color-(media-scrim|on-media)/)
+  })
+})
+
 describe('Shadow roles', () => {
   // Tailwind's default values, not the deprecated --shadow-sm…xl scale, so
   // the roles can move on while the scale stays for existing users

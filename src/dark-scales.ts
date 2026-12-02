@@ -3,7 +3,7 @@
 // regenerate the JSON the build reads.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseToRgba } from 'color2k'
+import { parseToHsla, parseToRgba } from 'color2k'
 
 type Rgb = [number, number, number]
 type Lch = [number, number, number]
@@ -96,7 +96,26 @@ export const generateScale = (
   // hues, so it takes the colour's own chroma at the lightest step white
   // still reads on. Bright hues keep Radix's and take dark text instead
   if (!bright) steps[8] = solidForWhite(Math.max(ref[8][1] * scale, cC), cH, lightness[8])
-  return smoothAroundSolid(steps, cH)
+  const result = smoothAroundSolid(steps, cH).map(toHsl)
+  if (!bright) result[8] = keepWhiteText(result[8])
+  return result
+}
+
+// Whole-number hsl, like the rest of colors.json
+const toHsl = (color: string) => {
+  const [h, s, l] = parseToHsla(color)
+  return `hsl(${Math.round(h) % 360}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`
+}
+
+// Rounding can tip a solid that only just reached 4.5:1 below it
+const keepWhiteText = (color: string) => {
+  const [h, s, initial] = parseToHsla(color)
+  let [l, value] = [initial, color]
+  while (contrast('#fff', value) < WHITE_TEXT) {
+    l -= 0.01
+    value = toHsl(`hsl(${h}, ${s * 100}%, ${l * 100}%)`)
+  }
+  return value
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
