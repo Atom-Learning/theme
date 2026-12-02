@@ -80,8 +80,9 @@ export const generateScale = (
   {
     bright = false,
     chroma,
-    fill
-  }: { bright?: boolean; chroma?: number; fill?: string } = {}
+    fill,
+    tintChroma = TINT_CHROMA
+  }: { bright?: boolean; chroma?: number; fill?: string; tintChroma?: number } = {}
 ) => {
   const ref = reference.map(toOklch)
   const [, ownChroma, cH] = toOklch(color)
@@ -103,12 +104,28 @@ export const generateScale = (
   if (!bright) steps[8] = solidForWhite(Math.max(ref[8][1] * scale, cC), cH, lightness[8])
   // A bright hue's solid is the light scheme's bright fill, under dark text,
   // so yellow stays yellow rather than turning mustard
-  else if (fill) steps[8] = fill
+  else if (fill) {
+    // A touch darker than the light fill: the same colour reads brighter on dark
+    const [fL, fC, fH] = toOklch(fill)
+    steps[8] = fromOklch([fL - BRIGHT_STEP_DOWN, fC, fH])
+  }
   if (cC >= 0.005) steps[10] = textStep(steps[3], cC, cH, lightness[10])
+  // A bright solid already reads as text on dark, so its text (and the outlines
+  // drawn in the text colour) match it
+  if (bright && contrast(steps[8], steps[3]) >= TEXT_ON_TINT) steps[10] = steps[8]
   // Rounded and checked before the ramp is built, so the ramp lands on it
   if (!bright) steps[8] = keepWhiteText(toHsl(steps[8]))
-  return smoothAroundSolid(steps, cH).map(toHsl)
+  return capTints(smoothAroundSolid(steps, cH), tintChroma).map(toHsl)
 }
+
+// Steps 2-5 fill large areas (tints, muted fills). Radix keeps a lot of chroma
+// there, which reads heavy on dark; capped, they stay as quiet as light's tints
+const capTints = (steps: string[], cap: number) =>
+  steps.map((step, i) => {
+    if (i < 1 || i > 4) return step
+    const [L, C, H] = toOklch(step)
+    return C > cap ? fromOklch([L, cap, H]) : step
+  })
 
 // Whole-number hsl, like the rest of colors.json
 const toHsl = (color: string) => {
@@ -134,6 +151,12 @@ const lerpHue = (a: number, b: number, t: number) =>
   (a + ((((b - a) % 360) + 540) % 360 - 180) * t + 360) % 360
 
 const TEXT_ON_TINT = 5
+
+export const TINT_CHROMA = 0.05
+// Red at the general cap still reads as an alarm-coloured fill behind errors
+export const TINT_CHROMA_BY_SCALE: Record<string, number> = { danger: 0.035 }
+
+const BRIGHT_STEP_DOWN = 0.03
 
 // Step 11 is coloured text. Radix's is a pale pastel; this takes the hue's
 // full chroma at the darkest step that still reads on its muted tint (step 4,
@@ -178,7 +201,9 @@ const smoothAroundSolid = (steps: string[], hue: number) => {
   return [...steps.slice(0, 5), ...ramped, steps[8], hover, ...steps.slice(10)]
 }
 
-const WHITE_TEXT = 4.5
+// 5:1 rather than AA's 4.5:1: the same solid reads brighter on dark, so it sits
+// a little darker than light's
+const WHITE_TEXT = 5
 
 // The most colourful in-gamut solid that white text reaches 4.5:1 on. The
 // lightest such step isn't it: green, for one, holds more chroma a little darker
@@ -262,7 +287,11 @@ export const REFERENCES: Record<string, string> = {
   lapis: 'indigo',
   maroon: 'ruby',
   emerald: 'jade',
-  yellow: 'yellow'
+  yellow: 'yellow',
+  // Tones from their own light palettes, so warning stays amber, not orange
+  success: 'green',
+  warning: 'amber',
+  danger: 'red'
 }
 
 export const STEPS = ['100', '200', '300', '400', '500', '600', '700', '800', '900', '1000', '1100', '1200']
@@ -274,9 +303,14 @@ const resolve = (colors: Colors, value: string): string => {
   return match ? resolve(colors, colors[match[1]][match[2]].$value) : value
 }
 
-// Hues whose light solid fill takes dark text; in dark they do too
-const brightFills = (root: string): Record<string, string> =>
-  JSON.parse(readFileSync(join(root, 'src', 'roles', 'accents.json'), 'utf-8')).brightFills ?? {}
+// Scales whose light solid fill takes dark text, and its step; in dark they do too
+export const brightFills = (root = process.cwd()): Record<string, string> => {
+  const accents = JSON.parse(readFileSync(join(root, 'src', 'roles', 'accents.json'), 'utf-8'))
+  const tones = Object.entries(accents.tones as Record<string, { brightFill?: string }>)
+    .filter(([, tone]) => tone.brightFill)
+    .map(([name, tone]) => [name, tone.brightFill as string])
+  return { ...(accents.brightFills ?? {}), ...Object.fromEntries(tones) }
+}
 
 export const darkScales = (root = process.cwd()) => {
   const { color: colors }: { color: Colors } = JSON.parse(
@@ -290,7 +324,8 @@ export const darkScales = (root = process.cwd()) => {
         fill: hue in brightFills(root)
           ? resolve(colors, colors[hue][brightFills(root)[hue]].$value)
           : undefined,
-        chroma: peakChroma(STEPS.map((step) => resolve(colors, colors[hue][step].$value)))
+        chroma: peakChroma(STEPS.map((step) => resolve(colors, colors[hue][step].$value))),
+        tintChroma: TINT_CHROMA_BY_SCALE[hue] ?? TINT_CHROMA
       })
     ])
   )

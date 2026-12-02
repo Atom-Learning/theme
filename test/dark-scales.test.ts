@@ -5,7 +5,10 @@ import path from 'node:path'
 import {
   BRANDS,
   REFERENCES,
+  TINT_CHROMA,
+  TINT_CHROMA_BY_SCALE,
   brandScale,
+  brightFills,
   checkScale,
   contrast,
   toOklch,
@@ -16,9 +19,7 @@ import {
 const read = (...parts: string[]) =>
   JSON.parse(fs.readFileSync(path.join(process.cwd(), ...parts), 'utf-8'))
 
-const BRIGHT: Record<string, string> = JSON.parse(
-  fs.readFileSync(path.join(process.cwd(), 'src', 'roles', 'accents.json'), 'utf-8')
-).brightFills
+const BRIGHT = brightFills()
 
 describe('Dark scales', () => {
   it('match what the generator writes', () => {
@@ -64,11 +65,14 @@ describe('Dark scales', () => {
     }
   )
 
-  // Yellow, lime and orange take dark text on a bright fill in light; dark keeps
+  // Yellow, lime, orange and warning take dark text on a bright fill in light;
+  // dark keeps that fill, a touch darker
   // that fill rather than a muted mid-tone
-  it.each(Object.keys(BRIGHT))("%s's dark solid is its light bright fill", (hue) => {
-    const light = read('src', 'properties', 'colors.json').color[hue][BRIGHT[hue]].$value
-    expect(toOklch(darkScales()[hue][8])[1]).toBeCloseTo(toOklch(light)[1], 2)
+  it.each(Object.keys(BRIGHT))("%s's dark solid is its light bright fill, a touch darker", (hue) => {
+    const light = toOklch(read('src', 'properties', 'colors.json').color[hue][BRIGHT[hue]].$value)
+    const solid = toOklch(darkScales()[hue][8])
+    expect(light[0] - solid[0]).toBeCloseTo(0.03, 1)
+    expect(solid[1]).toBeCloseTo(light[1], 1)
   })
 
   it.each(Object.keys(REFERENCES).filter((hue) => hue !== 'grey'))(
@@ -79,10 +83,35 @@ describe('Dark scales', () => {
     }
   )
 
-  // The brand scope's text on its solid fill is always white
+  it.each(Object.keys(REFERENCES))("%s's tint steps (200-500) are capped in chroma", (hue) => {
+    const cap = TINT_CHROMA_BY_SCALE[hue] ?? TINT_CHROMA
+    for (const step of darkScales()[hue].slice(1, 5)) {
+      // Whole-number hsl rounding can nudge chroma a hair over
+      expect(toOklch(step)[1]).toBeLessThanOrEqual(cap + 0.005)
+    }
+  })
+
+  // Light warning is amber; only its text is orange-brown, for contrast on white
+  it('keeps the tones in their own light palette hue', () => {
+    const colors = read('src', 'properties', 'colors.json').color
+    const apart = (a: number, b: number) => Math.abs((((a - b) % 360) + 540) % 360 - 180)
+    for (const tone of ['success', 'warning', 'danger']) {
+      const hue = toOklch(colors[tone]['800'].$value)[2]
+      expect(apart(toOklch(darkScales()[tone][8])[2], hue), tone).toBeLessThan(10)
+    }
+  })
+
+  // Outlines draw in the text colour, so a bright solid's outline matches it
+  it.each(Object.keys(BRIGHT))("%s's text step is its solid where that reads on its tint", (hue) => {
+    const steps = darkScales()[hue]
+    if (contrast(steps[8], steps[3]) >= 5) expect(steps[10]).toBe(steps[8])
+  })
+
+  // The brand scope's text on its solid fill is always white, at 5:1 so the
+  // solid sits a little darker than light's
   it.each(Object.keys(BRANDS))('%s takes white text on its dark solid fill', (brand) => {
     const scale = 'hue' in BRANDS[brand] ? darkScales()[BRANDS[brand].hue] : brandScale(brand)
-    expect(contrast('#fff', scale[8])).toBeGreaterThanOrEqual(4.5)
+    expect(contrast('#fff', scale[8])).toBeGreaterThanOrEqual(5)
   })
 
   it.each(Object.keys(BRANDS))('%s has the dark primary scale the generator writes', (brand) => {

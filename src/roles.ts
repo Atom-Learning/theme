@@ -72,10 +72,11 @@ interface Accents {
   brightText?: Record<string, string>
   // A tone reads its own palette scale (color.<tone>.100–1200), or a hue's
   // when it has none
-  // darkHue: the dark scale a tone reads, as tones have no dark palette of their own
+  // darkHue: the dark scale for a tone whose light palette is a hue's alias (info).
+  // brightFill: the light step a tone's solid uses under dark text (warning)
   tones: Record<
     string,
-    { hue?: string; darkHue?: string; roles?: Record<string, string> }
+    { hue?: string; darkHue?: string; brightFill?: string; roles?: Record<string, string> }
   >
 }
 

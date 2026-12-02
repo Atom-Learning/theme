@@ -375,10 +375,12 @@ describe('Dark scheme', () => {
     expect(darkAccent('pink')).toContain('--text-color-on-accent-subtle: var(--color-dark-pink-1100);')
   })
 
-  it("gives a tone its hue's dark scale, with no light status tokens", () => {
-    expect(darkAccent('warning')).toContain('--text-color-accent: var(--color-dark-orange-1100);')
+  it("gives a tone its own dark scale, with no light status tokens", () => {
+    expect(darkAccent('warning')).toContain('--text-color-accent: var(--color-dark-warning-1100);')
     expect(darkAccent('warning')).not.toContain('warning-text')
-    expect(darkAccent('danger')).toContain('--background-color-accent-solid: var(--color-dark-red-900);')
+    expect(darkAccent('danger')).toContain('--background-color-accent-solid: var(--color-dark-danger-900);')
+    // info's light palette is blue's, so it reads blue's dark scale
+    expect(darkAccent('info')).toContain('--background-color-accent-solid: var(--color-dark-blue-900);')
   })
 
   // Radix's grey jumps from 4:1 at step 10 to 8.5:1 at 11, so the quietest
