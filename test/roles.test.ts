@@ -57,7 +57,8 @@ describe('Role tokens', () => {
     const used = [...css.matchAll(/var\((--[\w-]+)\)/g)].map((match) => match[1])
 
     for (const brand of ['atom', 'atom-school', 'quest']) {
-      const available = new Set([...base, ...declared(read(`theme-${brand}.css`))])
+      // roles.css declares the --elevation-* variables its shadow tokens read
+      const available = new Set([...base, ...declared(read(`theme-${brand}.css`)), ...declared(css)])
       const missing = used.filter((name) => !available.has(name))
 
       expect(missing, `missing in ${brand}`).toEqual([])
@@ -118,14 +119,22 @@ describe('Shadow roles', () => {
   // Tailwind's default values, not the deprecated --shadow-sm…xl scale, so
   // the roles can move on while the scale stays for existing users
   it('are @theme tokens, so Tailwind makes a class for each', () => {
-    expect(themeBlock).toContain(
-      '--shadow-floating-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);'
+    expect(themeBlock).toContain('--shadow-floating-md: var(--elevation-floating-md);')
+    expect(themeBlock).toContain('--shadow-edge-top: var(--elevation-edge-top);')
+  })
+
+  // Tailwind writes a theme value into its class, so the class can only follow
+  // a scheme through a variable
+  it('read light values from --elevation-* variables a scheme can change', () => {
+    const root = css.slice(css.indexOf('  :root {'), css.indexOf('}', css.indexOf('  :root {')))
+    expect(root).toContain(
+      '--elevation-floating-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);'
     )
-    expect(themeBlock).toContain(
-      '--shadow-resting-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);'
+    expect(root).toContain(
+      '--elevation-resting-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);'
     )
-    expect(themeBlock).toContain('--shadow-edge-top: 0 -6px 6px -1px hsla(0, 0%, 20%, 0.05);')
-    expect(scopes).not.toContain('--shadow-')
+    expect(root).toContain('--elevation-edge-top: 0 -6px 6px -1px hsla(0, 0%, 20%, 0.05);')
+    expect(root).not.toContain('--shadow-')
   })
 })
 
@@ -320,6 +329,156 @@ describe('Names for consumers', () => {
   })
 })
 
+
+describe('Dark scheme', () => {
+  const darkStart = css.indexOf("[data-color-scheme='dark'],")
+  const dark = css.slice(darkStart, css.indexOf('}', darkStart))
+  const darkAccent = (name: string) => {
+    const start = css.indexOf(`[data-color-scheme='dark'] [data-color-accent='${name}'],`)
+    expect(start, `dark ${name} missing`).toBeGreaterThan(-1)
+    return css.slice(start, css.indexOf('}', start))
+  }
+  const groups = (file: string) =>
+    JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src', 'roles', file), 'utf-8'))
+
+  it('gives every role a dark value', () => {
+    const light = groups('light.json')
+    const darkRoles = groups('dark.json')
+
+    for (const group of Object.keys(light)) {
+      expect(Object.keys(darkRoles[group]), group).toEqual(Object.keys(light[group]))
+    }
+  })
+
+  it('flips surfaces and text onto the dark grey scale, and tells the browser', () => {
+    expect(dark).toContain('color-scheme: dark;')
+    expect(dark).toContain('--background-color-page: var(--color-dark-grey-100);')
+    expect(dark).toContain('--background-color-surface: var(--color-dark-grey-200);')
+    expect(dark).toContain('--text-color-default: var(--color-dark-grey-1200);')
+  })
+
+  it('wins over a brand scope set below it', () => {
+    expect(dark).toContain("[data-color-scheme='dark'] [data-brand],")
+    expect(dark).toContain("[data-color-scheme='dark'] .theme-quest-reports {")
+    expect(darkStart).toBeGreaterThan(css.indexOf("[data-brand='school']"))
+  })
+
+  it('reads the brand from its dark primary scale', () => {
+    expect(dark).toContain('--background-color-accent-solid: var(--color-dark-primary-900);')
+    expect(dark).toContain('--text-color-accent: var(--color-dark-primary-text);')
+  })
+
+  it("points the accent roles at the hue's dark scale", () => {
+    expect(darkAccent('pink')).toContain('--background-color-accent-subtle: var(--color-dark-pink-300);')
+    expect(darkAccent('pink')).toContain('--background-color-accent-solid: var(--color-dark-pink-900);')
+    expect(darkAccent('pink')).toContain('--background-color-accent-bold: var(--color-dark-pink-bold);')
+    expect(darkAccent('pink')).toContain('--text-color-on-accent-subtle: var(--color-dark-pink-1100);')
+  })
+
+  it("gives a tone its own dark scale, with no light status tokens", () => {
+    expect(darkAccent('warning')).toContain('--text-color-accent: var(--color-dark-warning-text);')
+    expect(darkAccent('warning')).not.toContain('--color-warning-text')
+    expect(darkAccent('danger')).toContain('--background-color-accent-solid: var(--color-dark-danger-900);')
+    // info's light palette is blue's, so it reads blue's dark scale
+    expect(darkAccent('info')).toContain('--background-color-accent-solid: var(--color-dark-blue-900);')
+  })
+
+  // The dark grey scale jumps from lightness 59 to 77 to 95 at 1000-1200, so
+  // grey text reads a ladder of its own, in four levels like light's
+  it('gives grey text its own ladder in dark', () => {
+    expect(dark).toContain('--text-color-default: var(--color-dark-grey-1200);')
+    expect(dark).toContain('--text-color-icon: var(--color-dark-text-icon);')
+    expect(dark).toContain('--text-color-subtle: var(--color-dark-text-subtle);')
+    expect(dark).toContain('--text-color-subtlest: var(--color-dark-text-subtlest);')
+  })
+
+  it('reads coloured text on a surface from each scale\'s text step', () => {
+    expect(darkAccent('pink')).toContain('--text-color-accent: var(--color-dark-pink-text);')
+    expect(dark).toContain('--text-color-success: var(--color-dark-success-text);')
+    // On a tint, text stays on the lighter step 1100
+    expect(darkAccent('pink')).toContain('--text-color-on-accent-subtle: var(--color-dark-pink-1100);')
+  })
+
+  // Light's alpha.600 is grey: on a near-black page it lightens, so dark's is black
+  it('darkens the page behind a scrim in dark', () => {
+    expect(dark).toContain('--background-color-scrim: var(--color-shade-600);')
+  })
+
+  // Placeholders sit below the quietest text, so they don't read as typed text
+  it('dims placeholders below subtlest text in dark, and only placeholders', () => {
+    expect(themeBlock).toContain('--text-color-placeholder: var(--color-grey-700);')
+    expect(dark).toContain('--text-color-placeholder: var(--color-dark-grey-1000);')
+    expect(dark).toContain('--text-color-subtlest: var(--color-dark-text-subtlest);')
+  })
+
+  it('keeps hover translucent in dark, so it shows on any surface', () => {
+    expect(dark).toContain('--background-color-hover: var(--color-dark-alpha-100);')
+    expect(dark).toContain('--background-color-active: var(--color-dark-alpha-150);')
+  })
+
+  // Grey steps read closer together in dark, so neutral fills (skeletons,
+  // tracks) sit a step further from the surface than light's do
+  it('lifts neutral fills clear of the surface in dark', () => {
+    expect(dark).toContain('--background-color-neutral: var(--color-dark-grey-500);')
+  })
+
+  it('keeps accent borders in the quiet tint range in dark', () => {
+    expect(dark).toContain('--border-color-accent: var(--color-dark-primary-500);')
+    expect(darkAccent('pink')).toContain('--border-color-accent: var(--color-dark-pink-500);')
+  })
+
+  // Icons need 3:1, and dark-grey.900 gave 2.85:1 on a modern input
+  it('keeps subtle icons at 3:1 on every dark background', () => {
+    expect(dark).toContain('--text-color-icon-subtle: var(--color-dark-grey-1000);')
+  })
+
+  // Dark greys need a bigger step than light ones to read as separate, so a
+  // borderless input sits two steps above the surface rather than one
+  it('raises inputs clear of the surface and page in dark', () => {
+    expect(dark).toContain('--background-color-input: var(--color-dark-grey-400);')
+    expect(dark).toContain('--background-color-surface: var(--color-dark-grey-200);')
+    expect(dark).toContain('--background-color-page: var(--color-dark-grey-100);')
+  })
+
+  // A faint white keyline: an opaque grey edge read heavy on dark overlays
+  it('gives overlays a faint keyline in dark', () => {
+    expect(themeBlock).toContain('--border-color-overlay: var(--color-grey-200);')
+    expect(dark).toContain('--border-color-overlay: var(--color-dark-alpha-40);')
+  })
+
+  it('deepens every shadow role in dark', () => {
+    const light = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src', 'roles', 'shadows.json'), 'utf-8'))
+    const darkShadows = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src', 'roles', 'shadows-dark.json'), 'utf-8'))
+
+    expect(Object.keys(darkShadows)).toEqual(Object.keys(light))
+    for (const [name, value] of Object.entries(darkShadows)) {
+      expect(dark).toContain(`--elevation-${name}: ${value};`)
+      expect(dark).toContain(`--shadow-${name}: var(--elevation-${name});`)
+    }
+  })
+
+  it('reaches 4.5:1 for text on every solid and bold fill in dark', async () => {
+    const { getContrast } = await import('color2k')
+    const { accents } = await import(path.join(process.cwd(), 'lib', 'roles.js'))
+    const base = read('theme-base.css')
+    const value = (variable: string) =>
+      base.match(new RegExp(`${variable}: ([^;]+);`))?.[1] ?? variable
+
+    for (const name of accents.filter((accent: string) => accent !== 'brand')) {
+      const scope = darkAccent(name)
+      for (const [fill, text] of [['accent-solid', 'on-accent'], ['accent-bold', 'on-accent-bold']]) {
+        const fillVar = scope.match(new RegExp(`--background-color-${fill}: var\\((--[\\w-]+)\\)`))![1]
+        const textVar = scope.match(new RegExp(`--text-color-${text}: var\\((--[\\w-]+)\\)`))![1]
+        expect(getContrast(value(textVar), value(fillVar)), `${name} ${text}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+
+  it('has a dark scope for every accent', async () => {
+    const { accents } = await import(path.join(process.cwd(), 'lib', 'roles.js'))
+    for (const name of accents) darkAccent(name)
+  })
+})
 
 describe('Role guide', () => {
   // roles.md ships in the package for people and coding agents choosing a role,

@@ -43,6 +43,7 @@
   "tones": {
     "success": {},
     "warning": {
+      "brightFill": "800",
       "roles": {
         "text.accent": "{color.warning.text}",
         "text.accent-hover": "{color.warning.1100}",
@@ -53,7 +54,9 @@
       }
     },
     "danger": {},
-    "info": {},
+    "info": {
+      "darkHue": "blue"
+    },
     "neutral": {
       "hue": "grey"
     }

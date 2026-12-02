@@ -52,7 +52,8 @@ Text on a fill uses that fill's `on-` role.
 | `text-default` | Body text and headings |
 | `text-subtle` | Supporting text people read: descriptions, secondary lines under a title |
 | `text-subtlest` | Incidental details people scan: timestamps, counts, captions |
-| `text-faint` | Quiet text that must stay usable: placeholders, hints |
+| `text-faint` | Quiet text that must stay usable: hints, a calendar's neighbouring days |
+| `text-placeholder` | Input placeholders. Matches `text-subtlest` in light; a step dimmer in dark, where `text-subtlest` shares `text-subtle`'s step, so a placeholder doesn't read as typed text |
 | `text-disabled` | Disabled control text |
 | `text-icon`, `text-icon-subtle` | Icons, and quieter icons |
 | `text-link`, `text-link-hover`, `text-link-visited` | Links only. The `Link` component sets these; use the class directly only where it can't go (HTML strings) |
@@ -74,6 +75,7 @@ Text on a fill uses that fill's `on-` role.
 | `border-control`, `border-control-subtle` | Form control edges |
 | `border-disabled` | Disabled control edge |
 | `border-surface` | Separates an element from what's behind it (stacked avatars) |
+| `border-overlay` | Edge of a floating surface (popover, menu, dialog). Components add it in dark only, where shadows barely show |
 | `border-accent` | Accent tint edge, e.g. on `bg-accent-subtle` |
 | `border-accent-solid`, `border-accent-solid-hover`, `border-accent-solid-active` | Edge matching a solid accent fill |
 | `border-focus` | Focused or checked edge |
