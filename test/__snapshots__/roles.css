@@ -740,7 +740,7 @@
     --text-color-subtle: var(--color-dark-grey-1100);
     --text-color-subtlest: var(--color-dark-grey-1100);
     --text-color-icon: var(--color-dark-grey-1100);
-    --text-color-icon-subtle: var(--color-dark-grey-900);
+    --text-color-icon-subtle: var(--color-dark-grey-1000);
     --text-color-disabled: var(--color-dark-grey-800);
     --text-color-faint: var(--color-dark-grey-900);
     --text-color-on-inverse: var(--color-dark-grey-100);

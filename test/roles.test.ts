@@ -389,6 +389,11 @@ describe('Dark scheme', () => {
 
   // Dark greys need a bigger step than light ones to read as separate, so a
   // borderless input sits two steps above the surface rather than one
+  // Icons need 3:1, and dark-grey.900 gave 2.85:1 on a modern input
+  it('keeps subtle icons at 3:1 on every dark background', () => {
+    expect(dark).toContain('--text-color-icon-subtle: var(--color-dark-grey-1000);')
+  })
+
   it('raises inputs clear of the surface and page in dark', () => {
     expect(dark).toContain('--background-color-input: var(--color-dark-grey-400);')
     expect(dark).toContain('--background-color-surface: var(--color-dark-grey-200);')
