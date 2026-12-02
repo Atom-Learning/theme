@@ -102,7 +102,7 @@ const remap = (value: string, to: (step: string) => string): string => {
 // Dark roles read the dark scales, which have no status tokens to swap in
 const remapDark = (value: string, hue: string): string => {
   const [, step] =
-    reference(value).match(/^color\.dark-primary\.(\d+|bold)$/) ?? []
+    reference(value).match(/^color\.dark-primary\.(\d+|bold|text)$/) ?? []
   return step ? `{color.dark-${hue}.${step}}` : value
 }
 

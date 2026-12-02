@@ -78,6 +78,9 @@
       },
       "bold": {
         "$value": "{color.dark-blue.bold}"
+      },
+      "text": {
+        "$value": "{color.dark-blue.text}"
       }
     }
   }
