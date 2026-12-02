@@ -16,7 +16,8 @@
     "validate:types": "tsc --noEmit"
   },
   "files": [
-    "lib"
+    "lib",
+    "roles.md"
   ],
   "author": "",
   "license": "ISC",

@@ -320,3 +320,22 @@ describe('Names for consumers', () => {
   })
 })
 
+
+describe('Role guide', () => {
+  // roles.md ships in the package for people and coding agents choosing a role,
+  // so a role the guide doesn't mention is a role nobody is told how to use
+  it('covers every role and accent', async () => {
+    const guide = fs.readFileSync(path.join(process.cwd(), 'roles.md'), 'utf-8')
+    const names = await import(path.join(process.cwd(), 'lib', 'roles.js'))
+    const utilities = { background: 'bg', text: 'text', border: 'border', outline: 'outline' }
+    const expected = [
+      ...Object.entries(utilities).flatMap(([namespace, utility]) =>
+        names.roles[namespace].map((role: string) => `\`${utility}-${role}\``)
+      ),
+      ...names.shadows.map((role: string) => `\`shadow-${role}\``),
+      ...names.accents.map((accent: string) => `\`${accent}\``)
+    ]
+
+    expect(expected.filter((name) => !guide.includes(name))).toEqual([])
+  })
+})
