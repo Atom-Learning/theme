@@ -289,19 +289,24 @@ export const buildRoles = (): void => {
   const subjectRoles: Record<string, { light: string; dark: string }> = JSON.parse(
     readFileSync(join(root, 'src', 'roles', 'subjects.json'), 'utf-8')
   )
-  const subjectHues = ['primary', ...accents.hues]
+  // Palette scales subjects use that have no dark scale of their own read one
+  // that does in dark
+  const SUBJECT_DARK_SCALE: Record<string, string> = { coolGrey: 'grey' }
+  const subjectHues = ['primary', ...accents.hues, ...Object.keys(SUBJECT_DARK_SCALE)]
   const subjectVars = (scheme: 'light' | 'dark'): string[] =>
     subjectHues.flatMap((hue) =>
       Object.entries(subjectRoles).map(([role, steps]) => {
         const step = steps[scheme]
         // primary is brand-owned: each brand theme defines its scales
         if (hue !== 'primary') {
-          const steps = scheme === 'light' ? colors[hue] : darkColors[hue]
+          const steps =
+            scheme === 'light' ? colors[hue] : darkColors[SUBJECT_DARK_SCALE[hue] ?? hue]
           if (!steps?.[step]) {
             throw new Error(`Subject ${role} has no ${scheme} ${hue} step ${step}`)
           }
         }
-        const scale = scheme === 'light' ? hue : `dark-${hue}`
+        const scale =
+          scheme === 'light' ? hue : `dark-${SUBJECT_DARK_SCALE[hue] ?? hue}`
         return `--subject-${hue}-${role}: ${toVar(`{color.${scale}.${step}}`)};`
       })
     )

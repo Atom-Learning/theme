@@ -101,8 +101,8 @@ Text on a fill uses that fill's `on-` role.
 ## Subjects (`--subject-<hue>-<role>`)
 
 A subject's colour is a hue name from data, so it can't set a scope ahead of time. Read
-`var(--subject-<hue>-<role>)` instead: it follows the scheme wherever it is used. Hues: `primary` and
-every accent hue. Roles: `background-subtle`, `background-regular`, `background-bold` (tints, lightest
+`var(--subject-<hue>-<role>)` instead: it follows the scheme wherever it is used. Hues: `primary`, every accent hue,
+and `coolGrey` (dark mode uses the dark grey scale). Roles: `background-subtle`, `background-regular`, `background-bold` (tints, lightest
 to strongest), `accent-subtle`, `accent-regular`, `accent-bold` (the subject's colour for marks, fills
 and text). Names as types: `SubjectHue`, `SubjectRole`, `SubjectColorVariable` in `lib/roles.d.ts`.
 

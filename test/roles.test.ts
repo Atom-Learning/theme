@@ -508,7 +508,10 @@ describe('Role guide', () => {
     for (const hue of subjectHues) {
       for (const role of subjectRoles) {
         expect(light).toMatch(new RegExp(`--subject-${hue}-${role}: var\\(--color-${hue}-`))
-        expect(dark).toMatch(new RegExp(`--subject-${hue}-${role}: var\\(--color-dark-${hue}-`))
+        const darkScale = hue === 'coolGrey' ? 'grey' : hue
+        expect(dark).toMatch(
+          new RegExp(`--subject-${hue}-${role}: var\\(--color-dark-${darkScale}-`)
+        )
       }
     }
     // Light values are the palette steps subjects used before they had roles
