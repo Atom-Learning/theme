@@ -497,4 +497,22 @@ describe('Role guide', () => {
 
     expect(expected.filter((name) => !guide.includes(name))).toEqual([])
   })
+
+  it('gives every subject hue a light and a dark value', async () => {
+    const { subjectHues, subjectRoles } = await import('../lib/roles.js')
+    const lightStart = css.indexOf(':root,\n  [data-brand]')
+    const light = css.slice(lightStart, css.indexOf('}', lightStart))
+    const darkStart = css.indexOf("[data-color-scheme='dark'],")
+    const dark = css.slice(darkStart, css.indexOf('}', darkStart))
+
+    for (const hue of subjectHues) {
+      for (const role of subjectRoles) {
+        expect(light).toMatch(new RegExp(`--subject-${hue}-${role}: var\\(--color-${hue}-`))
+        expect(dark).toMatch(new RegExp(`--subject-${hue}-${role}: var\\(--color-dark-${hue}-`))
+      }
+    }
+    // Light values are the palette steps subjects used before they had roles
+    expect(light).toContain('--subject-blue-background-subtle: var(--color-blue-100);')
+    expect(light).toContain('--subject-blue-accent-subtle: var(--color-blue-700);')
+  })
 })

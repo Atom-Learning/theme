@@ -98,11 +98,19 @@ Text on a fill uses that fill's `on-` role.
 | `shadow-floating-sm`, `shadow-floating-md`, `shadow-floating-lg`, `shadow-floating-xl` | Floating layers, by height |
 | `shadow-edge-top`, `shadow-edge-bottom`, `shadow-edge-end` | Sticky bar over scrolled content: footer (casts up), header (casts down), side panel (casts to the end side) |
 
+## Subjects (`--subject-<hue>-<role>`)
+
+A subject's colour is a hue name from data, so it can't set a scope ahead of time. Read
+`var(--subject-<hue>-<role>)` instead: it follows the scheme wherever it is used. Hues: `primary` and
+every accent hue. Roles: `background-subtle`, `background-regular`, `background-bold` (tints, lightest
+to strongest), `accent-subtle`, `accent-regular`, `accent-bold` (the subject's colour for marks, fills
+and text). Names as types: `SubjectHue`, `SubjectRole`, `SubjectColorVariable` in `lib/roles.d.ts`.
+
 ## When a raw colour is right
 
 Only where no role fits and the colour must not change with the theme:
 - Report and print colours.
-- Subject and brand identity colours.
+- Brand identity colours, and the fixed `subject-*` identity colours (not subject tints: use `--subject-*`).
 - Translucent washes (`bg-white/20`).
 - Data-viz series colours.
 - White marks drawn over imagery or dark art.

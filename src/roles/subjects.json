@@ -1,0 +1,8 @@
+{
+  "background-subtle": { "light": "100", "dark": "300" },
+  "background-regular": { "light": "200", "dark": "400" },
+  "background-bold": { "light": "300", "dark": "500" },
+  "accent-subtle": { "light": "700", "dark": "text" },
+  "accent-regular": { "light": "800", "dark": "900" },
+  "accent-bold": { "light": "900", "dark": "1000" }
+}

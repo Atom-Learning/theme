@@ -284,6 +284,28 @@ export const buildRoles = (): void => {
 
   const scopes = ['[data-brand]', ...brandSelectors(themesPath)]
 
+  // Subjects carry a hue name from data, not a scope, so each hue gets its own
+  // variables that follow the scheme wherever they are read
+  const subjectRoles: Record<string, { light: string; dark: string }> = JSON.parse(
+    readFileSync(join(root, 'src', 'roles', 'subjects.json'), 'utf-8')
+  )
+  const subjectHues = ['primary', ...accents.hues]
+  const subjectVars = (scheme: 'light' | 'dark'): string[] =>
+    subjectHues.flatMap((hue) =>
+      Object.entries(subjectRoles).map(([role, steps]) => {
+        const step = steps[scheme]
+        // primary is brand-owned: each brand theme defines its scales
+        if (hue !== 'primary') {
+          const steps = scheme === 'light' ? colors[hue] : darkColors[hue]
+          if (!steps?.[step]) {
+            throw new Error(`Subject ${role} has no ${scheme} ${hue} step ${step}`)
+          }
+        }
+        const scale = scheme === 'light' ? hue : `dark-${hue}`
+        return `--subject-${hue}-${role}: ${toVar(`{color.${scale}.${step}}`)};`
+      })
+    )
+
   // Repeated on every brand scope below it, which would otherwise reset the
   // brand-owned roles to their light values
   const darkScope = `  ${[DARK, ...scopes.map((scope) => `${DARK} ${scope}`)].join(',\n  ')} {
@@ -297,6 +319,7 @@ export const buildRoles = (): void => {
             lightValue.get(key(role)) !== role.value || overridden.has(key(role))
         )
         .map(declare),
+      ...subjectVars('dark'),
       ...elevations(darkShadows),
       // --shadow-* resolved its var() on :root, above this scope
       ...Object.keys(darkShadows).map(
@@ -321,6 +344,10 @@ export const buildRoles = (): void => {
     ${brandOwned.join('\n    ')}
   }
 
+  ${[':root', ...scopes].join(',\n  ')} {
+    ${subjectVars('light').join('\n    ')}
+  }
+
 ${[
   ...brandOverrides,
   ...lightScopes,
@@ -341,7 +368,9 @@ ${[
     roles: Object.fromEntries(
       Object.entries(roles).map(([group, tokens]) => [group, Object.keys(tokens)])
     ),
-    shadows: Object.keys(shadows)
+    shadows: Object.keys(shadows),
+    subjectHues,
+    subjectRoles: Object.keys(subjectRoles)
   }
   const literal = (value: unknown): string => JSON.stringify(value, null, 2)
   const union = (values: string[]): string =>
@@ -369,6 +398,10 @@ export type BorderColorRole = ${union(names.roles.border)}
 export type OutlineColorRole = ${union(names.roles.outline)}
 
 export type ShadowRole = ${union(names.shadows)}
+
+export type SubjectHue = ${union(names.subjectHues)}
+export type SubjectRole = ${union(names.subjectRoles)}
+export type SubjectColorVariable = \`--subject-\${SubjectHue}-\${SubjectRole}\`
 export type ShadowRoleVariable = \`--shadow-\${ShadowRole}\`
 
 export type ColorRoleVariable =
@@ -384,6 +417,8 @@ export declare const categoricalHues: readonly [${names.categoricalHues.map((h) 
 export declare const tones: ColorTone[]
 export declare const accents: ColorAccent[]
 export declare const shadows: ShadowRole[]
+export declare const subjectHues: SubjectHue[]
+export declare const subjectRoles: SubjectRole[]
 export declare const roles: {
   background: BackgroundColorRole[]
   text: TextColorRole[]
