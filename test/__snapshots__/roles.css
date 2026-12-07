@@ -261,6 +261,12 @@
     --subject-yellow-accent-subtle: var(--color-yellow-700);
     --subject-yellow-accent-regular: var(--color-yellow-800);
     --subject-yellow-accent-bold: var(--color-yellow-900);
+    --subject-coolGrey-background-subtle: var(--color-coolGrey-100);
+    --subject-coolGrey-background-regular: var(--color-coolGrey-200);
+    --subject-coolGrey-background-bold: var(--color-coolGrey-300);
+    --subject-coolGrey-accent-subtle: var(--color-coolGrey-700);
+    --subject-coolGrey-accent-regular: var(--color-coolGrey-800);
+    --subject-coolGrey-accent-bold: var(--color-coolGrey-900);
   }
 
   [data-brand='school'],
@@ -996,6 +1002,12 @@
     --subject-yellow-accent-subtle: var(--color-dark-yellow-text);
     --subject-yellow-accent-regular: var(--color-dark-yellow-900);
     --subject-yellow-accent-bold: var(--color-dark-yellow-1000);
+    --subject-coolGrey-background-subtle: var(--color-dark-grey-300);
+    --subject-coolGrey-background-regular: var(--color-dark-grey-400);
+    --subject-coolGrey-background-bold: var(--color-dark-grey-500);
+    --subject-coolGrey-accent-subtle: var(--color-dark-grey-text);
+    --subject-coolGrey-accent-regular: var(--color-dark-grey-900);
+    --subject-coolGrey-accent-bold: var(--color-dark-grey-1000);
     --elevation-floating-sm: 0 1px 3px hsla(0, 0%, 0%, 0.4), 0 1px 2px hsla(0, 0%, 0%, 0.3);
     --elevation-floating-md: 0 4px 8px hsla(0, 0%, 0%, 0.45), 0 2px 4px hsla(0, 0%, 0%, 0.3);
     --elevation-floating-lg: 0 12px 24px hsla(0, 0%, 0%, 0.5), 0 6px 8px hsla(0, 0%, 0%, 0.3);
