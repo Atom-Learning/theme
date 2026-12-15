@@ -38,6 +38,14 @@
   --text-2xl: 1.75rem;
   --text-3xl: 2.3125rem;
   --text-4xl: 3.125rem;
+  --text-xs--line-height: 1.6;
+  --text-sm--line-height: 1.6667;
+  --text-md--line-height: 1.4286;
+  --text-lg--line-height: 1.5;
+  --text-xl--line-height: 1.3333;
+  --text-2xl--line-height: 1.2857;
+  --text-3xl--line-height: 1.1892;
+  --text-4xl--line-height: 1.04;
   --font-display: 'Inter', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
 }
