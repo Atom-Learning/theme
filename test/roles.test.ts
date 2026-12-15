@@ -53,7 +53,8 @@ describe('Role tokens', () => {
   })
 
   it('only points at colours that every brand defines', () => {
-    const base = declared(read('theme-base.css'))
+    // Page scopes may point at another role
+    const base = new Set([...declared(read('theme-base.css')), ...declared(themeBlock)])
     const used = [...css.matchAll(/var\((--[\w-]+)\)/g)].map((match) => match[1])
 
     for (const brand of ['atom', 'atom-school', 'quest']) {
@@ -278,6 +279,44 @@ describe('Accent scopes', () => {
   })
 })
 
+describe('Page colour', () => {
+  const page = (selector: string) => {
+    const start = css.indexOf(`${selector} {`)
+    expect(start, `${selector} missing`).toBeGreaterThan(-1)
+    return css.slice(start, css.indexOf('}', start))
+  }
+
+  // Resolves where it is declared, so it follows the nearest accent scope
+  it('takes the accent tint from the nearest accent scope', () => {
+    expect(page("[data-color-page='accent']")).toContain(
+      '--background-color-page: var(--background-color-accent-subtle);'
+    )
+  })
+
+  it('gives every hue its own page tint', async () => {
+    const { hues } = await import(path.join(process.cwd(), 'lib', 'roles.js'))
+
+    for (const hue of hues) {
+      expect(page(`[data-color-page='${hue}']`)).toContain(
+        `--background-color-page: var(--color-${hue}-100);`
+      )
+    }
+  })
+
+  it("resets to the brand's own grey", () => {
+    expect(page("[data-color-page='neutral']")).toContain('var(--color-grey-100)')
+    expect(page(".theme-atom-school-reports [data-color-page='neutral']")).toContain(
+      'var(--color-grey-50)'
+    )
+  })
+
+  it('comes after the accent scopes', () => {
+    expect(css.indexOf("[data-color-page='accent']")).toBeGreaterThan(
+      css.lastIndexOf('[data-color-accent=')
+    )
+  })
+})
+
 describe('Names for consumers', () => {
   it('lists the brands, accents and roles the CSS defines', async () => {
     const names = await import(path.join(process.cwd(), 'lib', 'roles.js'))
@@ -285,6 +324,7 @@ describe('Names for consumers', () => {
     expect(names.brands).toEqual(['atom', 'school', 'quest'])
     expect(names.tones).toEqual(['success', 'warning', 'danger', 'info', 'neutral'])
     expect(names.accents).toHaveLength(22)
+    expect(names.pages).toEqual(['neutral', 'accent', ...names.hues])
     for (const name of names.accents) accent(name)
     for (const role of names.roles.border) {
       expect(css).toContain(`--border-color-${role}:`)
@@ -314,6 +354,7 @@ describe('Names for consumers', () => {
     expect(types).toContain("export type Brand = 'atom' | 'school' | 'quest'")
     expect(types).toContain("export type ColorTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral'")
     expect(types).toContain("export type ColorAccent = 'brand' | ColorHue | ColorTone")
+    expect(types).toContain("export type ColorPage = 'neutral' | 'accent' | ColorHue")
     expect(types).toMatch(/BorderColorRole = .*'control' \| 'control-subtle'/)
     expect(types).toContain("export type CategoricalHue = 'maroon' | 'red' |")
     expect(types).toContain("export declare const categoricalHues: readonly ['maroon', 'red',")

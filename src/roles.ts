@@ -208,6 +208,34 @@ export const buildRoles = (): void => {
     })
   ]
 
+  // A page colour set on a shell reaches every bg-page below it; accent
+  // follows the nearest accent scope, a hue picks its own tint
+  const pageScope = (selectors: string[], value: string): string =>
+    `  ${selectors.join(',\n  ')} {\n    --background-color-page: ${value};\n  }`
+  const subtle = roles.background['accent-subtle'].$value
+  const pageScopes = [
+    pageScope([`[data-color-page='neutral']`], toVar(roles.background.page.$value)),
+    // Neutral resets to the brand's grey, not the base one
+    ...Object.entries(brands)
+      .filter(([, own]) => own['background.page'])
+      .map(([theme, own]) =>
+        pageScope(
+          themeSelectors(themesPath, theme).flatMap((selector) => [
+            `${selector}[data-color-page='neutral']`,
+            `${selector} [data-color-page='neutral']`
+          ]),
+          toVar(own['background.page'])
+        )
+      ),
+    pageScope([`[data-color-page='accent']`], 'var(--background-color-accent-subtle)'),
+    ...accents.hues.map((hue) =>
+      pageScope(
+        [`[data-color-page='${hue}']`],
+        toVar(remap(subtle, (step) => `{color.${hue}.${step}}`))
+      )
+    )
+  ]
+
   const scopes = ['[data-brand]', ...brandSelectors(themesPath)]
 
   // A custom property resolves var() where it is declared, so a brand set
@@ -222,7 +250,7 @@ export const buildRoles = (): void => {
     ${brandOwned.join('\n    ')}
   }
 
-${[...brandOverrides, ...accentScopes].join('\n\n')}
+${[...brandOverrides, ...accentScopes, ...pageScopes].join('\n\n')}
 }
 `
 
@@ -234,6 +262,7 @@ ${[...brandOverrides, ...accentScopes].join('\n\n')}
     categoricalHues: accents.categoricalHues,
     tones: Object.keys(accents.tones),
     accents: ['brand', ...accents.hues, ...Object.keys(accents.tones)],
+    pages: ['neutral', 'accent', ...accents.hues],
     roles: Object.fromEntries(
       Object.entries(roles).map(([group, tokens]) => [group, Object.keys(tokens)])
     ),
@@ -258,6 +287,7 @@ export type ColorHue = ${union(names.hues)}
 export type CategoricalHue = ${union(names.categoricalHues)}
 export type ColorTone = ${union(names.tones)}
 export type ColorAccent = 'brand' | ColorHue | ColorTone
+export type ColorPage = 'neutral' | 'accent' | ColorHue
 
 export type BackgroundColorRole = ${union(names.roles.background)}
 export type TextColorRole = ${union(names.roles.text)}
@@ -279,6 +309,7 @@ export declare const hues: ColorHue[]
 export declare const categoricalHues: readonly [${names.categoricalHues.map((h) => `'${h}'`).join(', ')}]
 export declare const tones: ColorTone[]
 export declare const accents: ColorAccent[]
+export declare const pages: ColorPage[]
 export declare const shadows: ShadowRole[]
 export declare const roles: {
   background: BackgroundColorRole[]
