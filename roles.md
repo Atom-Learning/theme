@@ -17,6 +17,15 @@ every `accent-*` role inside it at that accent. Accents: `brand` (the default), 
 `on-accent*` text changes with the scope: it is dark on `orange`, `lime`, `yellow` and `warning`
 solids. So use it only on the matching accent fill.
 
+## Page colour
+
+Set the page colour once, on the app shell: `data-color-page="<page>"` with `bg-page`. Everything
+inside that blends into the page (404 and empty states, sticky bars that match the page) uses
+`bg-page` too, never its own colour. Pages: `neutral` (the brand grey, and the default), `accent`
+(the nearest accent scope's `bg-accent-subtle`), or any accent hue, such as `magenta` for a themed
+page. It only moves `bg-page`; buttons and links keep their accent. To tint an element rather than
+the page, use `bg-accent-subtle` or `bg-accent-muted` with an accent scope.
+
 ## Backgrounds (`bg-*`)
 
 | Role | Use |

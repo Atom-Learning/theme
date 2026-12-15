@@ -671,4 +671,85 @@
     --border-color-accent-solid-active: var(--color-grey-1000);
     --outline-color-accent: var(--color-grey-800);
   }
+
+  [data-color-page='neutral'] {
+    --background-color-page: var(--color-grey-100);
+  }
+
+  [data-brand='school'][data-color-page='neutral'],
+  [data-brand='school'] [data-color-page='neutral'],
+  .theme-atom-school[data-color-page='neutral'],
+  .theme-atom-school [data-color-page='neutral'],
+  .theme-atom-school-reports[data-color-page='neutral'],
+  .theme-atom-school-reports [data-color-page='neutral'] {
+    --background-color-page: var(--color-grey-50);
+  }
+
+  [data-color-page='accent'] {
+    --background-color-page: var(--background-color-accent-subtle);
+  }
+
+  [data-color-page='grey'] {
+    --background-color-page: var(--color-grey-100);
+  }
+
+  [data-color-page='blue'] {
+    --background-color-page: var(--color-blue-100);
+  }
+
+  [data-color-page='pink'] {
+    --background-color-page: var(--color-pink-100);
+  }
+
+  [data-color-page='marsh'] {
+    --background-color-page: var(--color-marsh-100);
+  }
+
+  [data-color-page='green'] {
+    --background-color-page: var(--color-green-100);
+  }
+
+  [data-color-page='red'] {
+    --background-color-page: var(--color-red-100);
+  }
+
+  [data-color-page='orange'] {
+    --background-color-page: var(--color-orange-100);
+  }
+
+  [data-color-page='purple'] {
+    --background-color-page: var(--color-purple-100);
+  }
+
+  [data-color-page='cyan'] {
+    --background-color-page: var(--color-cyan-100);
+  }
+
+  [data-color-page='teal'] {
+    --background-color-page: var(--color-teal-100);
+  }
+
+  [data-color-page='magenta'] {
+    --background-color-page: var(--color-magenta-100);
+  }
+
+  [data-color-page='lime'] {
+    --background-color-page: var(--color-lime-100);
+  }
+
+  [data-color-page='lapis'] {
+    --background-color-page: var(--color-lapis-100);
+  }
+
+  [data-color-page='maroon'] {
+    --background-color-page: var(--color-maroon-100);
+  }
+
+  [data-color-page='emerald'] {
+    --background-color-page: var(--color-emerald-100);
+  }
+
+  [data-color-page='yellow'] {
+    --background-color-page: var(--color-yellow-100);
+  }
 }
