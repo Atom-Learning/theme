@@ -1577,4 +1577,170 @@
     --border-color-accent-solid-active: var(--color-dark-grey-800);
     --outline-color-accent: var(--color-dark-grey-800);
   }
+
+  [data-color-page='neutral'] {
+    --background-color-page: var(--color-grey-100);
+  }
+
+  [data-brand='school'][data-color-page='neutral'],
+  [data-brand='school'] [data-color-page='neutral'],
+  .theme-atom-school[data-color-page='neutral'],
+  .theme-atom-school [data-color-page='neutral'],
+  .theme-atom-school-reports[data-color-page='neutral'],
+  .theme-atom-school-reports [data-color-page='neutral'] {
+    --background-color-page: var(--color-grey-50);
+  }
+
+  [data-color-page='accent'] {
+    --background-color-page: var(--background-color-accent-subtle);
+  }
+
+  [data-color-page='grey'] {
+    --background-color-page: var(--color-grey-100);
+  }
+
+  [data-color-page='blue'] {
+    --background-color-page: var(--color-blue-100);
+  }
+
+  [data-color-page='pink'] {
+    --background-color-page: var(--color-pink-100);
+  }
+
+  [data-color-page='marsh'] {
+    --background-color-page: var(--color-marsh-100);
+  }
+
+  [data-color-page='green'] {
+    --background-color-page: var(--color-green-100);
+  }
+
+  [data-color-page='red'] {
+    --background-color-page: var(--color-red-100);
+  }
+
+  [data-color-page='orange'] {
+    --background-color-page: var(--color-orange-100);
+  }
+
+  [data-color-page='purple'] {
+    --background-color-page: var(--color-purple-100);
+  }
+
+  [data-color-page='cyan'] {
+    --background-color-page: var(--color-cyan-100);
+  }
+
+  [data-color-page='teal'] {
+    --background-color-page: var(--color-teal-100);
+  }
+
+  [data-color-page='magenta'] {
+    --background-color-page: var(--color-magenta-100);
+  }
+
+  [data-color-page='lime'] {
+    --background-color-page: var(--color-lime-100);
+  }
+
+  [data-color-page='lapis'] {
+    --background-color-page: var(--color-lapis-100);
+  }
+
+  [data-color-page='maroon'] {
+    --background-color-page: var(--color-maroon-100);
+  }
+
+  [data-color-page='emerald'] {
+    --background-color-page: var(--color-emerald-100);
+  }
+
+  [data-color-page='yellow'] {
+    --background-color-page: var(--color-yellow-100);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='neutral'],
+  [data-color-scheme='dark'][data-color-page='neutral'] {
+    --background-color-page: var(--color-dark-grey-100);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='grey'],
+  [data-color-scheme='dark'][data-color-page='grey'] {
+    --background-color-page: var(--color-dark-grey-300);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='blue'],
+  [data-color-scheme='dark'][data-color-page='blue'] {
+    --background-color-page: var(--color-dark-blue-300);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='pink'],
+  [data-color-scheme='dark'][data-color-page='pink'] {
+    --background-color-page: var(--color-dark-pink-300);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='marsh'],
+  [data-color-scheme='dark'][data-color-page='marsh'] {
+    --background-color-page: var(--color-dark-marsh-300);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='green'],
+  [data-color-scheme='dark'][data-color-page='green'] {
+    --background-color-page: var(--color-dark-green-300);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='red'],
+  [data-color-scheme='dark'][data-color-page='red'] {
+    --background-color-page: var(--color-dark-red-300);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='orange'],
+  [data-color-scheme='dark'][data-color-page='orange'] {
+    --background-color-page: var(--color-dark-orange-300);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='purple'],
+  [data-color-scheme='dark'][data-color-page='purple'] {
+    --background-color-page: var(--color-dark-purple-300);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='cyan'],
+  [data-color-scheme='dark'][data-color-page='cyan'] {
+    --background-color-page: var(--color-dark-cyan-300);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='teal'],
+  [data-color-scheme='dark'][data-color-page='teal'] {
+    --background-color-page: var(--color-dark-teal-300);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='magenta'],
+  [data-color-scheme='dark'][data-color-page='magenta'] {
+    --background-color-page: var(--color-dark-magenta-300);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='lime'],
+  [data-color-scheme='dark'][data-color-page='lime'] {
+    --background-color-page: var(--color-dark-lime-300);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='lapis'],
+  [data-color-scheme='dark'][data-color-page='lapis'] {
+    --background-color-page: var(--color-dark-lapis-300);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='maroon'],
+  [data-color-scheme='dark'][data-color-page='maroon'] {
+    --background-color-page: var(--color-dark-maroon-300);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='emerald'],
+  [data-color-scheme='dark'][data-color-page='emerald'] {
+    --background-color-page: var(--color-dark-emerald-300);
+  }
+
+  [data-color-scheme='dark'] [data-color-page='yellow'],
+  [data-color-scheme='dark'][data-color-page='yellow'] {
+    --background-color-page: var(--color-dark-yellow-300);
+  }
 }

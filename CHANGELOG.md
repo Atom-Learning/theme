@@ -1,3 +1,10 @@
+# [6.9.0](https://github.com/Atom-Learning/theme/compare/v6.8.0...v6.9.0) (2026-12-15)
+
+
+### Features
+
+* **roles:** data-color-page scopes the page background ([594a235](https://github.com/Atom-Learning/theme/commit/594a235a16dbd3a3106951ebafb110eef0b0abee))
+
 # [6.8.0](https://github.com/Atom-Learning/theme/compare/v6.7.0...v6.8.0) (2026-12-02)
 
 

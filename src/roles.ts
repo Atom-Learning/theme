@@ -282,6 +282,51 @@ export const buildRoles = (): void => {
     )
   ]
 
+  // A page colour set on a shell reaches every bg-page below it; accent
+  // follows the nearest accent scope, a hue picks its own tint
+  const pageScope = (selectors: string[], value: string): string =>
+    `  ${selectors.join(',\n  ')} {\n    --background-color-page: ${value};\n  }`
+  const subtle = roles.background['accent-subtle'].$value
+  const pageScopes = [
+    pageScope([`[data-color-page='neutral']`], toVar(roles.background.page.$value)),
+    // Neutral resets to the brand's grey, not the base one
+    ...Object.entries(brands)
+      .filter(([, own]) => own['background.page'])
+      .map(([theme, own]) =>
+        pageScope(
+          themeSelectors(themesPath, theme).flatMap((selector) => [
+            `${selector}[data-color-page='neutral']`,
+            `${selector} [data-color-page='neutral']`
+          ]),
+          toVar(own['background.page'])
+        )
+      ),
+    pageScope([`[data-color-page='accent']`], 'var(--background-color-accent-subtle)'),
+    ...accents.hues.map((hue) =>
+      pageScope(
+        [`[data-color-page='${hue}']`],
+        toVar(remap(subtle, (step) => `{color.${hue}.${step}}`))
+      )
+    )
+  ]
+
+  // Dark has no brand greys, so neutral is the one dark page colour
+  const darkBackground = (name: string): string =>
+    darkList.find((role) => role.group === 'background' && role.name === name)!.value
+  const darkSubtle = darkBackground('accent-subtle')
+  const darkPageScopes = [
+    pageScope(
+      [`${DARK} [data-color-page='neutral']`, `${DARK}[data-color-page='neutral']`],
+      toVar(darkBackground('page'))
+    ),
+    ...accents.hues.map((hue) =>
+      pageScope(
+        [`${DARK} [data-color-page='${hue}']`, `${DARK}[data-color-page='${hue}']`],
+        toVar(remapDark(darkSubtle, hue))
+      )
+    )
+  ]
+
   const scopes = ['[data-brand]', ...brandSelectors(themesPath)]
 
   // Subjects carry a hue name from data, not a scope, so each hue gets its own
@@ -357,7 +402,9 @@ ${[
   ...brandOverrides,
   ...lightScopes,
   darkScope,
-  ...darkScopes
+  ...darkScopes,
+  ...pageScopes,
+  ...darkPageScopes
 ].join('\n\n')}
 }
 `
@@ -370,6 +417,7 @@ ${[
     categoricalHues: accents.categoricalHues,
     tones: Object.keys(accents.tones),
     accents: ['brand', ...accents.hues, ...Object.keys(accents.tones)],
+    pages: ['neutral', 'accent', ...accents.hues],
     roles: Object.fromEntries(
       Object.entries(roles).map(([group, tokens]) => [group, Object.keys(tokens)])
     ),
@@ -396,6 +444,7 @@ export type ColorHue = ${union(names.hues)}
 export type CategoricalHue = ${union(names.categoricalHues)}
 export type ColorTone = ${union(names.tones)}
 export type ColorAccent = 'brand' | ColorHue | ColorTone
+export type ColorPage = 'neutral' | 'accent' | ColorHue
 
 export type BackgroundColorRole = ${union(names.roles.background)}
 export type TextColorRole = ${union(names.roles.text)}
@@ -421,6 +470,7 @@ export declare const hues: ColorHue[]
 export declare const categoricalHues: readonly [${names.categoricalHues.map((h) => `'${h}'`).join(', ')}]
 export declare const tones: ColorTone[]
 export declare const accents: ColorAccent[]
+export declare const pages: ColorPage[]
 export declare const shadows: ShadowRole[]
 export declare const subjectHues: SubjectHue[]
 export declare const subjectRoles: SubjectRole[]
