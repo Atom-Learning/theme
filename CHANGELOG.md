@@ -1,3 +1,15 @@
+# [6.10.0](https://github.com/Atom-Learning/theme/compare/v6.9.0...v6.10.0) (2026-12-16)
+
+
+### Bug Fixes
+
+* **sizes:** reports sm and 4xl line heights closer to previous ([a7d85ac](https://github.com/Atom-Learning/theme/commit/a7d85aca2c3b5a2a2b84fce6a141ababc9228a39))
+
+
+### Features
+
+* **sizes:** line heights on a 4px grid ([f1317fd](https://github.com/Atom-Learning/theme/commit/f1317fdd659a57a49cce3709080a91d52093d555))
+
 # [6.9.0](https://github.com/Atom-Learning/theme/compare/v6.8.0...v6.9.0) (2026-12-15)
 
 
