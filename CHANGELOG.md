@@ -1,3 +1,10 @@
+## [6.10.1](https://github.com/Atom-Learning/theme/compare/v6.10.0...v6.10.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **sizes:** tighten reports line heights ([cae944e](https://github.com/Atom-Learning/theme/commit/cae944ec0a4f36dcbb60b9c83cf5a94345416472))
+
 # [6.10.0](https://github.com/Atom-Learning/theme/compare/v6.9.0...v6.10.0) (2026-12-16)
 
 
