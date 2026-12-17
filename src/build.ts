@@ -16,6 +16,7 @@ import { join } from 'node:path'
 
 import { buildRoles } from './roles.ts'
 import config from './style.config.ts'
+import { buildSubjectColors } from './subject-colors.ts'
 
 const { values } = parseArgs({
   options: {
@@ -147,6 +148,8 @@ const run = async (): Promise<void> => {
   combineAllThemes()
 
   buildRoles()
+
+  await buildSubjectColors()
 }
 
 run().catch((error) => {
