@@ -1,6 +1,6 @@
 {
   "name": "@atom-learning/theme",
-  "version": "6.10.1",
+  "version": "6.10.2",
   "description": "Design tokens and assets for Atom Learning, Atom School and Quest",
   "type": "module",
   "main": "lib/theme-base.js",

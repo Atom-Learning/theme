@@ -1,3 +1,10 @@
+## [6.10.2](https://github.com/Atom-Learning/theme/compare/v6.10.1...v6.10.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **sizes:** tighter base line heights from xl up ([9f2ab1a](https://github.com/Atom-Learning/theme/commit/9f2ab1a9d316eb1f032be940d8e17d233447117a))
+
 ## [6.10.1](https://github.com/Atom-Learning/theme/compare/v6.10.0...v6.10.1) (2026-12-16)
 
 
